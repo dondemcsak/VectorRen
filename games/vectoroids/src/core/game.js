@@ -17,6 +17,7 @@ import { readInput } from "../input/keyboard.js";
 
 export function createInitialState() {
   return {
+    phase: "start",   // "start" | "playing" | "gameover"
     ship: createShip(),
     asteroids: spawnInitialAsteroids(),
     bullets: [],
@@ -76,6 +77,18 @@ function loop(game, timestamp) {
 // ---------------------------------------------------------------------------
 
 export function update(state, dt) {
+  if (state.phase === "start") {
+    // On the start screen: drift asteroids only, wait for Space
+    updateAsteroids(state.asteroids, dt);
+    if (state.input.fire) {
+      state.phase = "playing";
+      state.input.fire = false; // consume the keypress — don't fire immediately
+    }
+    return;
+  }
+
+  if (state.phase === "gameover") return;
+
   updateShip(state.ship, state.input, dt);
   handleFiring(state);
   updateBullets(state.bullets, dt);

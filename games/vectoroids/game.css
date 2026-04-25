@@ -3,6 +3,8 @@
    Clean, minimal, vector-arcade aesthetic.
    ------------------------------------------------------------------------- */
 
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
 html, body {
   margin: 0;
   padding: 0;
@@ -80,3 +82,27 @@ html, body {
   stroke-width: 0.5;
 }
 */
+
+/* -------------------------------------------------------------------------
+   Start Screen
+   ------------------------------------------------------------------------- */
+
+#start-screen {
+  pointer-events: none;
+}
+
+.subtitle-text {
+  font-family: 'Share Tech Mono', 'Courier New', monospace;
+  font-size: 5px;
+  fill: #fff;
+  letter-spacing: 2px;
+  opacity: 0.8;
+}
+
+.license-text {
+  font-family: 'Share Tech Mono', 'Courier New', monospace;
+  font-size: 4px;
+  fill: #fff;
+  opacity: 0.5;
+  letter-spacing: 1px;
+}

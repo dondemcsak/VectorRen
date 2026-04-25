@@ -34,9 +34,31 @@ export function initRenderer(svgEl) {
 export function render(state) {
   if (!svgRoot) return;
 
-  renderShip(state.ship);
+  renderStartScreen(state.phase);
   renderAsteroids(state.asteroids);
-  renderBullets(state.bullets);
+
+  if (state.phase === "playing") {
+    renderShip(state.ship);
+    renderBullets(state.bullets);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 3. START SCREEN
+// ---------------------------------------------------------------------------
+
+function renderStartScreen(phase) {
+  const screen = svgRoot.querySelector("#start-screen");
+  if (!screen) return;
+
+  if (phase === "start") {
+    screen.style.display = "";
+    // Re-append to guarantee it is the last child of the SVG root,
+    // so it always paints on top of #world in SVG document order.
+    svgRoot.appendChild(screen);
+  } else {
+    screen.style.display = "none";
+  }
 }
 
 // ---------------------------------------------------------------------------

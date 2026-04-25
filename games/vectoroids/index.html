@@ -24,6 +24,54 @@
         <feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#0ff"/>
       </filter>
 
+      <!-- VectorRen wordmark: tube stroke gradient — bright cyan → blue → vivid purple -->
+      <linearGradient id="vrTubeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%"   stop-color="#00e8ff" />
+        <stop offset="45%"  stop-color="#3366ff" />
+        <stop offset="100%" stop-color="#cc22ff" />
+      </linearGradient>
+
+      <!-- VectorRen wordmark: hot core — near-white cyan → pale lilac -->
+      <linearGradient id="vrCoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%"   stop-color="#b0f8ff" />
+        <stop offset="50%"  stop-color="#c0ccff" />
+        <stop offset="100%" stop-color="#eeb8ff" />
+      </linearGradient>
+
+      <!-- VectorRen wordmark: outer atmospheric bloom — wide diffuse purple halo -->
+      <filter id="vrOuterBloom" x="-40%" y="-200%" width="180%" height="500%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="20" result="blur" />
+        <feColorMatrix in="blur" type="matrix"
+          values="0 0 0 0 0.32  0 0 0 0 0.0  0 0 0 0 0.75  0 0 0 0.55 0" />
+      </filter>
+
+      <!-- VectorRen wordmark: inner glow — medium cyan-blue diffusion -->
+      <filter id="vrInnerGlow" x="-15%" y="-120%" width="130%" height="340%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="6" />
+      </filter>
+
+      <!-- VectorRen wordmark: starburst -->
+      <filter id="starGlow" x="-300%" y="-300%" width="600%" height="600%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="sblur" />
+        <feColorMatrix in="sblur" type="matrix"
+          values="0 0 0 0 0.6  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 0"
+          result="starColor" />
+        <feMerge>
+          <feMergeNode in="starColor" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+
+      <!-- VECTOROIDS title: outer atmospheric bloom -->
+      <filter id="titleOuterBloom" x="-40%" y="-200%" width="180%" height="500%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="1" />
+      </filter>
+
+      <!-- VECTOROIDS title: inner glow — tight diffusion -->
+      <filter id="titleInnerGlow" x="-15%" y="-120%" width="130%" height="340%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="0.4" />
+      </filter>
+
       <!-- Ship: wireframe triangle pointing right -->
       <symbol id="ship-shape" viewBox="-6 -6 12 12">
         <polygon points="6 0 -6 -4 -6 4" stroke="#0ff" fill="none" stroke-width="1.5" />
@@ -55,6 +103,55 @@
     </defs>
 
     <g id="world"></g>
+
+    <!-- ---------------------------------------------------------------
+         START SCREEN OVERLAY
+         Sits above the world group. Hidden once gameplay begins.
+         Asteroids drift behind it; ship is not rendered in start phase.
+       --------------------------------------------------------------- -->
+    <g id="start-screen">
+
+      <!-- Title: VECTOROIDS neon tube — 4 layers, fill=none -->
+      <!-- Layer 1: outer atmospheric bloom -->
+      <text x="0" y="-8" text-anchor="middle"
+        font-family="'Share Tech Mono', 'Courier New', monospace"
+        font-size="20" letter-spacing="4"
+        fill="none" stroke="url(#vrTubeGrad)" stroke-width="1.2"
+        filter="url(#titleOuterBloom)">VECTOROIDS</text>
+
+      <!-- Layer 2: mid inner glow -->
+      <text x="0" y="-8" text-anchor="middle"
+        font-family="'Share Tech Mono', 'Courier New', monospace"
+        font-size="20" letter-spacing="4"
+        fill="none" stroke="url(#vrTubeGrad)" stroke-width="0.75"
+        filter="url(#titleInnerGlow)">VECTOROIDS</text>
+
+      <!-- Layer 3: tube body -->
+      <text x="0" y="-8" text-anchor="middle"
+        font-family="'Share Tech Mono', 'Courier New', monospace"
+        font-size="20" letter-spacing="4"
+        fill="none" stroke="url(#vrTubeGrad)" stroke-width="0.3">VECTOROIDS</text>
+
+      <!-- Layer 4: hot bright core -->
+      <text x="0" y="-8" text-anchor="middle"
+        font-family="'Share Tech Mono', 'Courier New', monospace"
+        font-size="20" letter-spacing="4"
+        fill="none" stroke="url(#vrCoreGrad)" stroke-width="0.1">VECTOROIDS</text>
+
+      <!-- Subtitle -->
+      <text
+        x="0" y="14"
+        text-anchor="middle"
+        class="subtitle-text">PRESS SPACE TO PLAY</text>
+
+      <!-- License line -->
+      <text
+        x="0" y="93"
+        text-anchor="middle"
+        class="license-text">VectorRen • MIT License • 2026</text>
+
+    </g>
+
   </svg>
 
   <!-- ---------------------------------------------------------------
