@@ -106,6 +106,22 @@
     <g id="world"></g>
 
     <!-- ---------------------------------------------------------------
+         HUD — Score and lives. Shown during playing / dying / gameover.
+         Lives are rendered dynamically by render.js as small ship icons.
+       --------------------------------------------------------------- -->
+    <g id="hud" style="display: none">
+
+      <!-- Score: top-left, close to edge -->
+      <text id="hud-score"
+        x="-90" y="-91"
+        class="hud-value">00000</text>
+
+      <!-- Lives: spare ships below score (current life not shown) -->
+      <g id="hud-lives"></g>
+
+    </g>
+
+    <!-- ---------------------------------------------------------------
          START SCREEN OVERLAY
          Sits above the world group. Hidden once gameplay begins.
          Asteroids drift behind it; ship is not rendered in start phase.

@@ -24,7 +24,7 @@ export function createInitialState() {
     bullets: [],
     debris: [],
     score: 0,
-    lives: 3,
+    lives: 5,
     gameOver: false,
     lastTimestamp: 0,
     input: {
@@ -97,7 +97,9 @@ export function update(state, dt) {
 
     // Bullets can still destroy asteroids while the ship is dying
     for (const bullet of state.bullets) {
+      if (bullet._remove) continue;
       for (const asteroid of state.asteroids) {
+        if (asteroid._remove) continue;
         if (checkCollision(bullet, asteroid)) {
           bullet._remove = true;
           asteroid._remove = true;
@@ -150,7 +152,9 @@ function handleFiring(state) {
 function handleCollisions(state) {
   // Bullet–Asteroid
   for (const bullet of state.bullets) {
+    if (bullet._remove) continue;
     for (const asteroid of state.asteroids) {
+      if (asteroid._remove) continue;
       if (checkCollision(bullet, asteroid)) {
         bullet._remove = true;
         asteroid._remove = true;

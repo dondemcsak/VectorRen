@@ -106,3 +106,24 @@ html, body {
   opacity: 0.5;
   letter-spacing: 1px;
 }
+
+/* -------------------------------------------------------------------------
+   HUD — Score and lives
+   ------------------------------------------------------------------------- */
+
+#hud {
+  pointer-events: none;
+}
+
+.hud-value {
+  font-family: 'Share Tech Mono', 'Courier New', monospace;
+  font-size: 4px;
+  fill: #0ff;
+  letter-spacing: 1px;
+}
+
+.hud-lives-ship use {
+  stroke: #0ff;
+  fill: none;
+  stroke-width: 1.5;
+}

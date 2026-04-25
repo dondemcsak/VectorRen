@@ -523,4 +523,86 @@ describe("Vectoroids Behavior", () => {
     });
   });
 
+  // -------------------------------------------------------------
+  // 7. SCORING
+  // -------------------------------------------------------------
+  describe("Scoring", () => {
+
+    it("starts at zero", () => {
+      const state = createInitialState();
+
+      expect(state.score).toBe(0);
+    });
+
+    it("awards 20 points for destroying a large asteroid", () => {
+      const state = createInitialState();
+      state.phase = "playing";
+      state.asteroids = [createAsteroid({ x: 0, y: 0 }, { x: 0, y: 0 }, "large")];
+      state.bullets  = [createBullet({ x: 0, y: 0 }, 0)];
+
+      update(state, 0);
+
+      expect(state.score).toBe(20);
+    });
+
+    it("awards 50 points for destroying a medium asteroid", () => {
+      const state = createInitialState();
+      state.phase = "playing";
+      state.asteroids = [createAsteroid({ x: 0, y: 0 }, { x: 0, y: 0 }, "medium")];
+      state.bullets  = [createBullet({ x: 0, y: 0 }, 0)];
+
+      update(state, 0);
+
+      expect(state.score).toBe(50);
+    });
+
+    it("awards 100 points for destroying a small asteroid", () => {
+      const state = createInitialState();
+      state.phase = "playing";
+      state.asteroids = [createAsteroid({ x: 0, y: 0 }, { x: 0, y: 0 }, "small")];
+      state.bullets  = [createBullet({ x: 0, y: 0 }, 0)];
+
+      update(state, 0);
+
+      expect(state.score).toBe(100);
+    });
+
+    it("accumulates score across multiple kills", () => {
+      const state = createInitialState();
+      state.phase = "playing";
+      // Place two asteroids and two bullets at the same spot
+      state.asteroids = [
+        createAsteroid({ x: 0, y: 0 }, { x: 0, y: 0 }, "large"),
+        createAsteroid({ x: 0, y: 0 }, { x: 0, y: 0 }, "small"),
+      ];
+      state.bullets = [
+        createBullet({ x: 0, y: 0 }, 0),
+        createBullet({ x: 0, y: 0 }, 90),
+      ];
+
+      update(state, 0);
+
+      expect(state.score).toBe(120); // 20 + 100
+    });
+
+    it("preserves score across ship death", () => {
+      const state = createInitialState();
+      state.phase = "playing";
+      state.lives = 3;
+      // First earn some score
+      state.asteroids = [createAsteroid({ x: 50, y: 50 }, { x: 0, y: 0 }, "medium")];
+      state.bullets   = [createBullet({ x: 50, y: 50 }, 0)];
+      update(state, 0);
+      expect(state.score).toBe(50);
+
+      // Now kill the ship
+      state.ship.position = { x: 0, y: 0 };
+      state.asteroids = [createAsteroid({ x: 0, y: 0 }, { x: 0, y: 0 }, "large")];
+      update(state, 0);
+
+      expect(state.score).toBe(50); // score unchanged by dying
+    });
+
+  });
+
 });

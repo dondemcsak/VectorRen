@@ -35,6 +35,7 @@ export function render(state) {
   if (!svgRoot) return;
 
   renderStartScreen(state.phase);
+  renderHUD(state);
   renderAsteroids(state.asteroids);
   renderDebris(state.debris || []);
   renderBullets(state.bullets);
@@ -62,7 +63,66 @@ function renderStartScreen(phase) {
 }
 
 // ---------------------------------------------------------------------------
-// 3. SHIP RENDERING
+// 4. HUD — SCORE & LIVES
+// ---------------------------------------------------------------------------
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function renderHUD(state) {
+  const hud = svgRoot.querySelector("#hud");
+  if (!hud) return;
+
+  const visible = state.phase !== "start";
+  hud.style.display = visible ? "" : "none";
+  if (!visible) return;
+
+  // Score: zero-padded to 5 digits
+  const scoreEl = svgRoot.querySelector("#hud-score");
+  if (scoreEl) {
+    scoreEl.textContent = String(state.score).padStart(5, "0");
+  }
+
+  // Lives: spare ship icons below score (current ship is not shown).
+  // Icons are ~4 units tall to match the score text, left-aligned, spaced 8 apart.
+  const livesGroup = svgRoot.querySelector("#hud-lives");
+  if (livesGroup) {
+    // During "playing" the current ship is on screen, so spare = lives - 1.
+    // During "dying" the current ship is gone but the next hasn't spawned yet,
+    // so all remaining lives are spares and we show lives (not lives - 1).
+    const count = Math.max(0, state.phase === "playing" ? state.lives - 1 : state.lives);
+    const existing = livesGroup.querySelectorAll(".hud-lives-ship");
+
+    // Remove surplus icons
+    for (let i = existing.length - 1; i >= count; i--) {
+      livesGroup.removeChild(existing[i]);
+    }
+
+    // Add missing icons
+    for (let i = existing.length; i < count; i++) {
+      const g = document.createElementNS(SVG_NS, "g");
+      g.classList.add("hud-lives-ship");
+      const use = document.createElementNS(SVG_NS, "use");
+      use.setAttribute("href", "#ship-shape");
+      // Symbol viewBox "-6 -6 12 12" at 6×6 → scale 0.5, ship ±2 world units tall
+      use.setAttribute("x", -3);
+      use.setAttribute("y", -3);
+      use.setAttribute("width", 6);
+      use.setAttribute("height", 6);
+      g.appendChild(use);
+      livesGroup.appendChild(g);
+    }
+
+    // Row below score: centered at y=-84, left-aligned at x=-90, 8 units per icon
+    const icons = livesGroup.querySelectorAll(".hud-lives-ship");
+    icons.forEach((icon, i) => {
+      const x = -90 + i * 8;
+      icon.setAttribute("transform", `translate(${x}, -84)`);
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 5. SHIP RENDERING
 // ---------------------------------------------------------------------------
 
 function renderShip(ship, visible) {
