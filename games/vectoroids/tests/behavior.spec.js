@@ -61,6 +61,90 @@ describe("Vectoroids Behavior", () => {
       applyWrapping(state.ship);
       expect(state.ship.position.x).toBeLessThanOrEqual(-100);
     });
+
+    // ---------------------------------------------------------
+    // Thrust Levels
+    // ---------------------------------------------------------
+    describe("Thrust Levels", () => {
+
+      it("starts with thrustLevel 0 and no thrust flame when not thrusting", () => {
+        const state = createInitialState();
+
+        updateShip(state.ship, state.input, 0.1);
+
+        expect(state.ship.thrusting).toBe(false);
+        expect(state.ship.thrustLevel).toBe(0);
+        expect(state.ship.thrustHeld).toBe(0);
+      });
+
+      it("shows thrustLevel 1 immediately when thrust is first applied (<0.2s)", () => {
+        const state = createInitialState();
+        state.input.thrust = true;
+
+        updateShip(state.ship, state.input, 0.1);
+
+        expect(state.ship.thrustLevel).toBe(1);
+      });
+
+      it("shows thrustLevel 2 after holding thrust for 0.2s–0.5s", () => {
+        const state = createInitialState();
+        state.input.thrust = true;
+
+        updateShip(state.ship, state.input, 0.3);
+
+        expect(state.ship.thrustLevel).toBe(2);
+      });
+
+      it("shows thrustLevel 3 after holding thrust for more than 0.5s", () => {
+        const state = createInitialState();
+        state.input.thrust = true;
+
+        updateShip(state.ship, state.input, 0.6);
+
+        expect(state.ship.thrustLevel).toBe(3);
+      });
+
+      it("resets thrustLevel to 0 and thrustHeld to 0 when thrust is released", () => {
+        const state = createInitialState();
+        state.input.thrust = true;
+        updateShip(state.ship, state.input, 0.6);
+
+        state.input.thrust = false;
+        updateShip(state.ship, state.input, 0.1);
+
+        expect(state.ship.thrustLevel).toBe(0);
+        expect(state.ship.thrustHeld).toBe(0);
+      });
+
+      it("accumulates thrustHeld across multiple update calls", () => {
+        const state = createInitialState();
+        state.input.thrust = true;
+
+        updateShip(state.ship, state.input, 0.1);
+        updateShip(state.ship, state.input, 0.1);
+        updateShip(state.ship, state.input, 0.1);
+
+        // 0.3s total → level 2
+        expect(state.ship.thrustHeld).toBeCloseTo(0.3, 5);
+        expect(state.ship.thrustLevel).toBe(2);
+      });
+
+      it("restarts from thrustLevel 1 after releasing and re-applying thrust", () => {
+        const state = createInitialState();
+        state.input.thrust = true;
+        updateShip(state.ship, state.input, 0.6); // level 3
+
+        state.input.thrust = false;
+        updateShip(state.ship, state.input, 0.1); // reset
+
+        state.input.thrust = true;
+        updateShip(state.ship, state.input, 0.05); // re-apply briefly
+
+        expect(state.ship.thrustLevel).toBe(1);
+      });
+
+    });
+
   });
 
   // -------------------------------------------------------------
@@ -94,6 +178,7 @@ describe("Vectoroids Behavior", () => {
       // Spec §2.1: Given the player presses Space, Then a new bullet is created
       // at the ship's position and direction
       const state = createInitialState();
+      state.phase = "playing";
       state.asteroids = []; // no asteroids — prevent collision interference
       state.input.fire = true;
 
@@ -127,6 +212,7 @@ describe("Vectoroids Behavior", () => {
       asteroid._remove = true;
 
       const state = createInitialState();
+      state.phase = "playing";
       state.asteroids = [asteroid];
 
       update(state, 0); // splitting handled in cleanup
@@ -149,6 +235,7 @@ describe("Vectoroids Behavior", () => {
 
     it("removes bullet and asteroid on collision", () => {
       const state = createInitialState();
+      state.phase = "playing";
 
       const asteroid = createAsteroid({ x: 0, y: 0 }, { x: 0, y: 0 }, "large");
       const bullet = createBullet({ x: 0, y: 0 }, 0);
@@ -165,6 +252,7 @@ describe("Vectoroids Behavior", () => {
 
     it("reduces lives when ship collides with an asteroid", () => {
       const state = createInitialState();
+      state.phase = "playing";
 
       state.ship.position = { x: 0, y: 0 };
       state.asteroids = [
@@ -185,6 +273,7 @@ describe("Vectoroids Behavior", () => {
 
     it("resets world after ship destruction", () => {
       const state = createInitialState();
+      state.phase = "playing";
 
       state.ship.position = { x: 0, y: 0 };
       state.asteroids = [
@@ -201,6 +290,7 @@ describe("Vectoroids Behavior", () => {
       // Spec §5.3: Given the player has zero lives remaining,
       // When the ship is destroyed, Then the game enters the Game Over state
       const state = createInitialState();
+      state.phase = "playing";
       state.lives = 1;
       state.ship.position = { x: 0, y: 0 };
       state.asteroids = [

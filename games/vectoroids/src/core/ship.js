@@ -23,7 +23,9 @@ export function createShip() {
     rotation: 0,
     radius: SHIP_RADIUS,
     cooldown: 0,
-    thrusting: false
+    thrusting: false,
+    thrustHeld: 0,   // seconds thrust has been held continuously
+    thrustLevel: 0   // 0=off, 1=small, 2=medium, 3=large
   };
 }
 
@@ -59,10 +61,24 @@ function handleRotation(ship, input, dt) {
 function handleThrust(ship, input, dt) {
   ship.thrusting = input.thrust;
 
-  if (!input.thrust) return;
+  if (!input.thrust) {
+    ship.thrustHeld = 0;
+    ship.thrustLevel = 0;
+    return;
+  }
+
+  ship.thrustHeld += dt;
+
+  // Flame grows the longer thrust is held: small → medium → large
+  if (ship.thrustHeld < 0.2) {
+    ship.thrustLevel = 1;
+  } else if (ship.thrustHeld < 0.5) {
+    ship.thrustLevel = 2;
+  } else {
+    ship.thrustLevel = 3;
+  }
 
   const angleRad = (ship.rotation * Math.PI) / 180;
-
   ship.velocity.x += Math.cos(angleRad) * THRUST_ACCEL * dt;
   ship.velocity.y += Math.sin(angleRad) * THRUST_ACCEL * dt;
 }

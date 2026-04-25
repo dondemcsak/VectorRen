@@ -74,9 +74,10 @@
 
       <!-- Ship: wireframe triangle pointing right -->
       <symbol id="ship-shape" viewBox="-6 -6 12 12">
-        <polygon points="6 0 -6 -4 -6 4" stroke="#0ff" fill="none" stroke-width="1.5" />
-        <polygon class="thrust" points="-6 -2 -10 0 -6 2"
-          stroke="#ff0" fill="none" stroke-width="1.2" style="display:none" />
+        <!-- Classic concave-rear Asteroids ship: nose right, open notch at back -->
+        <!-- Thrust flame is rendered separately in render.js (not in symbol) -->
+        <path d="M 5,0 L -4,-4 L -2,0 L -4,4 Z"
+          stroke="#0ff" fill="none" stroke-width="1.5" stroke-linejoin="round" />
       </symbol>
 
       <!-- Asteroids -->

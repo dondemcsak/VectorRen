@@ -71,10 +71,35 @@ function renderShip(ship) {
   ensureSymbolUse(group, "#ship-shape");
   updateEntityTransform(group, ship.position, ship.rotation);
 
-  // Optional thrust flame
-  const flame = group.querySelector(".thrust");
-  if (flame) {
-    flame.style.display = ship.thrusting ? "block" : "none";
+  // Thrust flame — drawn directly in the group (not inside the <use> symbol)
+  // so it's reachable via querySelector and scales with thrustLevel.
+  let flame = group.querySelector(".thrust-flame");
+  if (!flame) {
+    flame = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    flame.classList.add("thrust-flame");
+    flame.setAttribute("fill", "none");
+    flame.setAttribute("stroke", "#ff0");
+    flame.setAttribute("stroke-linejoin", "round");
+    flame.setAttribute("stroke-linecap", "round");
+    group.appendChild(flame);
+  }
+
+  // Flame path originates at the rear notch (-2, 0) and extends left.
+  // Three sizes grow progressively as thrust is held.
+  const flamePaths = {
+    0: null,
+    1: "M -2,0 L -4,-1.2 L -7,0 L -4,1.2 Z",
+    2: "M -2,0 L -5,-2 L -10,0 L -5,2 Z",
+    3: "M -2,0 L -5,-2.8 L -14,0 L -5,2.8 Z",
+  };
+
+  const level = ship.thrustLevel ?? 0;
+  if (level === 0) {
+    flame.style.display = "none";
+  } else {
+    flame.setAttribute("d", flamePaths[level]);
+    flame.setAttribute("stroke-width", level === 1 ? "1" : level === 2 ? "1.2" : "1.4");
+    flame.style.display = "";
   }
 }
 
