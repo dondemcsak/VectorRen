@@ -36,10 +36,13 @@ export function render(state) {
 
   renderStartScreen(state.phase);
   renderAsteroids(state.asteroids);
+  renderDebris(state.debris || []);
 
   if (state.phase === "playing") {
-    renderShip(state.ship);
+    renderShip(state.ship, true);
     renderBullets(state.bullets);
+  } else {
+    renderShip(state.ship, false);
   }
 }
 
@@ -65,9 +68,15 @@ function renderStartScreen(phase) {
 // 3. SHIP RENDERING
 // ---------------------------------------------------------------------------
 
-function renderShip(ship) {
+function renderShip(ship, visible) {
   const group = ensureEntityGroup("ship", "ship-entity");
 
+  if (!visible) {
+    group.style.display = "none";
+    return;
+  }
+
+  group.style.display = "";
   ensureSymbolUse(group, "#ship-shape");
   updateEntityTransform(group, ship.position, ship.rotation);
 
@@ -104,7 +113,41 @@ function renderShip(ship) {
 }
 
 // ---------------------------------------------------------------------------
-// 4. ASTEROID RENDERING
+// 4. DEBRIS RENDERING
+// ---------------------------------------------------------------------------
+
+function renderDebris(debris) {
+  const activeIds = new Set();
+
+  for (const piece of debris) {
+    const id = `debris-${piece.id}`;
+    activeIds.add(id);
+    const group = ensureEntityGroup(id, "debris-entity");
+
+    let line = group.querySelector("line");
+    if (!line) {
+      line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("stroke", "#0ff");
+      line.setAttribute("stroke-width", "1.5");
+      line.setAttribute("stroke-linecap", "round");
+      group.appendChild(line);
+    }
+
+    line.setAttribute("x1", piece.x1);
+    line.setAttribute("y1", piece.y1);
+    line.setAttribute("x2", piece.x2);
+    line.setAttribute("y2", piece.y2);
+
+    // Fade opacity from 1 → 0 over the lifetime
+    const opacity = Math.max(0, piece.lifetime / piece.maxLifetime);
+    group.setAttribute("opacity", opacity);
+  }
+
+  removeStaleGroups("debris-entity", activeIds);
+}
+
+// ---------------------------------------------------------------------------
+// 5. ASTEROID RENDERING
 // ---------------------------------------------------------------------------
 
 function renderAsteroids(asteroids) {

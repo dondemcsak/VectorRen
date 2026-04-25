@@ -10,6 +10,7 @@ import { checkCollision } from "../utils/collision.js";
 import { applyWrapping } from "../utils/wrapping.js";
 import { render, initRenderer } from "../svg/render.js";
 import { readInput } from "../input/keyboard.js";
+import { createDebris, updateDebris, isDebrisExpired } from "../effects/debris.js";
 
 // ---------------------------------------------------------------------------
 // 1. INITIAL STATE
@@ -17,10 +18,11 @@ import { readInput } from "../input/keyboard.js";
 
 export function createInitialState() {
   return {
-    phase: "start",   // "start" | "playing" | "gameover"
+    phase: "start",   // "start" | "playing" | "dying" | "gameover"
     ship: createShip(),
     asteroids: spawnInitialAsteroids(),
     bullets: [],
+    debris: [],
     score: 0,
     lives: 3,
     gameOver: false,
@@ -87,6 +89,22 @@ export function update(state, dt) {
     return;
   }
 
+  if (state.phase === "dying") {
+    // Ship is destroyed: animate debris, keep asteroids moving, await respawn
+    updateDebris(state.debris, dt);
+    updateAsteroids(state.asteroids, dt);
+    if (isDebrisExpired(state.debris)) {
+      state.debris = [];
+      if (state.gameOver) {
+        state.phase = "gameover";
+      } else {
+        resetWorld(state);
+        state.phase = "playing";
+      }
+    }
+    return;
+  }
+
   if (state.phase === "gameover") return;
 
   updateShip(state.ship, state.input, dt);
@@ -129,11 +147,11 @@ function handleCollisions(state) {
   for (const asteroid of state.asteroids) {
     if (checkCollision(state.ship, asteroid)) {
       state.lives -= 1;
+      state.debris = createDebris(state.ship);
+      state.phase = "dying";
       if (state.lives <= 0) {
         state.gameOver = true;
-        return;
       }
-      resetWorld(state);
       return;
     }
   }

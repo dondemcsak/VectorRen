@@ -7,6 +7,7 @@ import { createBullet, updateBullets } from "../src/core/bullets.js";
 import { createAsteroid, updateAsteroids } from "../src/core/asteroids.js";
 import { checkCollision } from "../src/utils/collision.js";
 import { applyWrapping } from "../src/utils/wrapping.js";
+import { createDebris, updateDebris, isDebrisExpired, DEBRIS_LIFETIME } from "../src/effects/debris.js";
 
 describe("Vectoroids Behavior", () => {
 
@@ -148,7 +149,149 @@ describe("Vectoroids Behavior", () => {
   });
 
   // -------------------------------------------------------------
-  // 2. BULLET BEHAVIOR
+  // 2. SHIP DESTRUCTION & DEBRIS
+  // -------------------------------------------------------------
+  describe("Ship Destruction & Debris", () => {
+
+    it("creates exactly 4 debris segments from the ship hull", () => {
+      const state = createInitialState();
+      const debris = createDebris(state.ship);
+
+      expect(debris).toHaveLength(4);
+    });
+
+    it("positions debris segments in world space at the ship's location", () => {
+      const ship = { position: { x: 10, y: 20 }, rotation: 0 };
+      const debris = createDebris(ship);
+
+      // All endpoints should be close to the ship's world position (within ship size)
+      for (const piece of debris) {
+        expect(Math.abs(piece.x1 - 10)).toBeLessThan(20);
+        expect(Math.abs(piece.y1 - 20)).toBeLessThan(20);
+        expect(Math.abs(piece.x2 - 10)).toBeLessThan(20);
+        expect(Math.abs(piece.y2 - 20)).toBeLessThan(20);
+      }
+    });
+
+    it("each debris piece starts with the full lifetime", () => {
+      const state = createInitialState();
+      const debris = createDebris(state.ship);
+
+      for (const piece of debris) {
+        expect(piece.lifetime).toBeCloseTo(DEBRIS_LIFETIME);
+      }
+    });
+
+    it("updateDebris moves segment endpoints by their velocities", () => {
+      const state = createInitialState();
+      const debris = createDebris(state.ship);
+      const before = debris.map(p => ({ x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2 }));
+
+      updateDebris(debris, 0.5);
+
+      // At least one endpoint should have moved
+      const anyMoved = debris.some((p, i) =>
+        p.x1 !== before[i].x1 || p.y1 !== before[i].y1
+      );
+      expect(anyMoved).toBe(true);
+    });
+
+    it("updateDebris preserves each segment's length (segments do not stretch)", () => {
+      const segLen = (p) => Math.hypot(p.x2 - p.x1, p.y2 - p.y1);
+      const state = createInitialState();
+      const debris = createDebris(state.ship);
+      const before = debris.map(segLen);
+
+      updateDebris(debris, 1.0);
+
+      debris.forEach((p, i) => {
+        expect(segLen(p)).toBeCloseTo(before[i], 5);
+      });
+    });
+
+    it("updateDebris decrements lifetime by dt", () => {
+      const state = createInitialState();
+      const debris = createDebris(state.ship);
+
+      updateDebris(debris, 1.0);
+
+      for (const piece of debris) {
+        expect(piece.lifetime).toBeCloseTo(DEBRIS_LIFETIME - 1.0);
+      }
+    });
+
+    it("isDebrisExpired returns false while any piece has lifetime > 0", () => {
+      const state = createInitialState();
+      const debris = createDebris(state.ship);
+
+      expect(isDebrisExpired(debris)).toBe(false);
+    });
+
+    it("isDebrisExpired returns true when all pieces have expired", () => {
+      const state = createInitialState();
+      const debris = createDebris(state.ship);
+      debris.forEach(p => { p.lifetime = -0.1; });
+
+      expect(isDebrisExpired(debris)).toBe(true);
+    });
+
+    it("ship collision transitions to 'dying' phase and creates debris", () => {
+      const state = createInitialState();
+      state.phase = "playing";
+      state.ship.position = { x: 0, y: 0 };
+      state.asteroids = [createAsteroid({ x: 0, y: 0 }, { x: 0, y: 0 }, "large")];
+
+      update(state, 0);
+
+      expect(state.phase).toBe("dying");
+      expect(state.debris).toHaveLength(4);
+    });
+
+    it("during dying phase, asteroids continue moving but ship does not update", () => {
+      const state = createInitialState();
+      state.phase = "dying";
+      state.debris = createDebris(state.ship);
+      const asteroid = createAsteroid({ x: 0, y: 0 }, { x: 5, y: 0 }, "large");
+      state.asteroids = [asteroid];
+      const shipX = state.ship.position.x;
+
+      update(state, 1);
+
+      expect(asteroid.position.x).toBeGreaterThan(0); // asteroid moved
+      expect(state.ship.position.x).toBe(shipX);      // ship did not move
+    });
+
+    it("transitions from 'dying' to 'playing' and respawns ship when debris expires", () => {
+      const state = createInitialState();
+      state.phase = "dying";
+      state.lives = 2;
+      state.debris = createDebris(state.ship);
+      state.debris.forEach(p => { p.lifetime = -0.1; }); // pre-expire
+
+      update(state, 0);
+
+      expect(state.phase).toBe("playing");
+      expect(state.debris).toHaveLength(0);
+      expect(state.ship.position.x).toBe(0); // ship respawned at origin
+    });
+
+    it("transitions from 'dying' to 'gameover' when debris expires with 0 lives", () => {
+      const state = createInitialState();
+      state.phase = "dying";
+      state.lives = 0;
+      state.gameOver = true;
+      state.debris = createDebris(state.ship);
+      state.debris.forEach(p => { p.lifetime = -0.1; }); // pre-expire
+
+      update(state, 0);
+
+      expect(state.phase).toBe("gameover");
+    });
+
+  });
+
+  // -------------------------------------------------------------
+  // 3. BULLET BEHAVIOR
   // -------------------------------------------------------------
   describe("Bullet Behavior", () => {
 
@@ -191,7 +334,7 @@ describe("Vectoroids Behavior", () => {
   });
 
   // -------------------------------------------------------------
-  // 3. ASTEROID BEHAVIOR
+  // 4. ASTEROID BEHAVIOR
   // -------------------------------------------------------------
   describe("Asteroid Behavior", () => {
 
@@ -222,7 +365,7 @@ describe("Vectoroids Behavior", () => {
   });
 
   // -------------------------------------------------------------
-  // 4. COLLISION BEHAVIOR
+  // 5. COLLISION BEHAVIOR
   // -------------------------------------------------------------
   describe("Collision Behavior", () => {
 
@@ -267,7 +410,7 @@ describe("Vectoroids Behavior", () => {
   });
 
   // -------------------------------------------------------------
-  // 5. GAME STATE & RESTART
+  // 6. GAME STATE & RESTART
   // -------------------------------------------------------------
   describe("Game State & Restart", () => {
 
