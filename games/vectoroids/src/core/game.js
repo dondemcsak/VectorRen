@@ -3,8 +3,8 @@
 // State creation, update loop, entity updates, and world reset.
 // ---------------------------------------------------------------------------
 
-import { createShip, updateShip, canFire, resetCooldown } from "../core/ship.js";
-import { createAsteroid, updateAsteroids, splitAsteroid } from "../core/asteroids.js";
+import { createShip, updateShip, canFire, resetCooldown, SHIP_RADIUS } from "../core/ship.js";
+import { createAsteroid, updateAsteroids, splitAsteroid, spawnWave } from "../core/asteroids.js";
 import { createBullet, updateBullets } from "../core/bullets.js";
 import { checkCollision } from "../utils/collision.js";
 import { applyWrapping } from "../utils/wrapping.js";
@@ -18,7 +18,7 @@ import { createDebris, updateDebris, isDebrisExpired } from "../effects/debris.j
 
 export function createInitialState() {
   return {
-    phase: "start",   // "start" | "playing" | "dying" | "gameover"
+    phase: "start",   // "start" | "playing" | "dying" | "respawning" | "gameover"
     ship: createShip(),
     asteroids: spawnInitialAsteroids(),
     bullets: [],
@@ -26,6 +26,8 @@ export function createInitialState() {
     score: 0,
     lives: 5,
     gameOver: false,
+    wave: 1,           // current wave number
+    waveDelay: 0,      // countdown (seconds) before next wave spawns
     lastTimestamp: 0,
     input: {
       left: false,
@@ -116,9 +118,18 @@ export function update(state, dt) {
       if (state.gameOver) {
         state.phase = "gameover";
       } else {
-        resetWorld(state);
-        state.phase = "playing";
+        state.phase = "respawning"; // wait until spawn point is safe
       }
+    }
+    return;
+  }
+
+  if (state.phase === "respawning") {
+    // Keep asteroids moving; wait until the centre is clear before spawning
+    updateAsteroids(state.asteroids, dt);
+    if (isCenterSafe(state.asteroids)) {
+      state.ship = createShip();
+      state.phase = "playing";
     }
     return;
   }
@@ -140,6 +151,21 @@ export function update(state, dt) {
 
   handleCollisions(state);
   cleanupEntities(state);
+
+  // Cleared field: start/continue the inter-wave countdown
+  if (state.asteroids.length === 0 && state.bullets.length === 0) {
+    if (state.waveDelay <= 0) {
+      state.waveDelay = 2; // start 2-second countdown
+    }
+    state.waveDelay -= dt;
+    if (state.waveDelay <= 0) {
+      state.wave += 1;
+      const count = 3 + state.wave;           // wave 1=4, wave 2=5, wave 3=6 …
+      const speed = Math.pow(1.1, state.wave - 1); // +10% per wave
+      state.asteroids = spawnWave(count, speed);
+      state.waveDelay = 0;
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -231,16 +257,24 @@ function cleanupEntities(state) {
 // 6. WORLD RESET
 // ---------------------------------------------------------------------------
 
-function resetWorld(state) {
-  state.ship = createShip();
-  state.bullets = [];
-  state.asteroids = spawnInitialAsteroids();
+// Safe spawn radius: no asteroid may be within 2 ship-radii of the origin.
+const SAFE_SPAWN_RADIUS = SHIP_RADIUS * 2;
+
+function isCenterSafe(asteroids) {
+  for (const a of asteroids) {
+    const dx = a.position.x;
+    const dy = a.position.y;
+    if (Math.sqrt(dx * dx + dy * dy) < a.radius + SAFE_SPAWN_RADIUS) return false;
+  }
+  return true;
 }
 
 function resetGame(state) {
   state.ship = createShip();
   state.bullets = [];
   state.debris = [];
+  state.wave = 1;
+  state.waveDelay = 0;
   state.asteroids = spawnInitialAsteroids();
   state.score = 0;
   state.lives = 5;

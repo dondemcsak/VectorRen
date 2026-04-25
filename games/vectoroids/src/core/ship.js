@@ -6,7 +6,7 @@
 import { applyWrapping } from "../utils/wrapping.js";
 
 // Constants
-const SHIP_RADIUS = 5;
+export const SHIP_RADIUS = 5;
 const ROTATION_SPEED = 180; // degrees per second
 const THRUST_ACCEL = 60;    // units per second^2
 const FRICTION = 0.0;       // optional damping (0 = classic Asteroids)

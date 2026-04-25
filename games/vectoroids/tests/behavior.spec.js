@@ -319,7 +319,7 @@ describe("Vectoroids Behavior", () => {
       expect(state.phase).toBe("dying"); // should NOT have respawned yet
     });
 
-    it("transitions from 'dying' to 'playing' and respawns ship when debris expires", () => {
+    it("transitions from 'dying' to 'respawning' when debris and bullets expire", () => {
       const state = createInitialState();
       state.phase = "dying";
       state.lives = 2;
@@ -328,9 +328,8 @@ describe("Vectoroids Behavior", () => {
 
       update(state, 0);
 
-      expect(state.phase).toBe("playing");
+      expect(state.phase).toBe("respawning");
       expect(state.debris).toHaveLength(0);
-      expect(state.ship.position.x).toBe(0); // ship respawned at origin
     });
 
     it("transitions from 'dying' to 'gameover' when debris expires with 0 lives", () => {
@@ -344,6 +343,61 @@ describe("Vectoroids Behavior", () => {
       update(state, 0);
 
       expect(state.phase).toBe("gameover");
+    });
+
+    it("does not reset asteroids when ship respawns — they continue from where they were", () => {
+      const state = createInitialState();
+      state.phase = "dying";
+      state.lives = 2;
+      // Place an asteroid far from centre so the spawn is safe
+      const asteroid = createAsteroid({ x: 80, y: 80 }, { x: 0, y: 0 }, "large");
+      state.asteroids = [asteroid];
+      state.debris = createDebris(state.ship);
+      state.debris.forEach(p => { p.lifetime = -0.1; }); // pre-expire
+
+      update(state, 0); // dying → respawning
+      update(state, 0); // respawning → playing (centre clear)
+
+      expect(state.phase).toBe("playing");
+      expect(state.asteroids).toContain(asteroid); // same asteroid, not a reset
+    });
+
+    it("does not respawn ship while an asteroid is near the centre", () => {
+      const state = createInitialState();
+      state.phase = "respawning";
+      state.lives = 2;
+      // Place asteroid on top of spawn point
+      state.asteroids = [createAsteroid({ x: 0, y: 0 }, { x: 0, y: 0 }, "large")];
+
+      update(state, 0);
+
+      expect(state.phase).toBe("respawning");
+    });
+
+    it("respawns ship at the centre once the spawn point is clear", () => {
+      const state = createInitialState();
+      state.phase = "respawning";
+      state.lives = 2;
+      // Asteroid safely far from centre
+      state.asteroids = [createAsteroid({ x: 80, y: 80 }, { x: 0, y: 0 }, "large")];
+
+      update(state, 0);
+
+      expect(state.phase).toBe("playing");
+      expect(state.ship.position.x).toBe(0);
+      expect(state.ship.position.y).toBe(0);
+    });
+
+    it("asteroids keep moving during respawning phase", () => {
+      const state = createInitialState();
+      state.phase = "respawning";
+      // Asteroid near centre (unsafe), moving away
+      const asteroid = createAsteroid({ x: 5, y: 0 }, { x: 50, y: 0 }, "large");
+      state.asteroids = [asteroid];
+
+      update(state, 0.5);
+
+      expect(asteroid.position.x).toBeGreaterThan(5); // asteroid moved
     });
 
   });
@@ -641,6 +695,94 @@ describe("Vectoroids Behavior", () => {
       update(state, 0);
 
       expect(state.score).toBe(50); // score unchanged by dying
+    });
+
+  });
+
+  // -------------------------------------------------------------
+  // 8. WAVE PROGRESSION
+  // -------------------------------------------------------------
+  describe("Wave Progression", () => {
+
+    it("starts on wave 1 with waveDelay 0", () => {
+      const state = createInitialState();
+
+      expect(state.wave).toBe(1);
+      expect(state.waveDelay).toBe(0);
+    });
+
+    it("does not start the countdown while asteroids remain", () => {
+      const state = createInitialState();
+      state.phase = "playing";
+      state.asteroids = [createAsteroid({ x: 50, y: 50 }, { x: 0, y: 0 }, "large")];
+
+      update(state, 1);
+
+      expect(state.waveDelay).toBe(0);
+      expect(state.wave).toBe(1);
+    });
+
+    it("starts a 2-second countdown when the field is cleared", () => {
+      const state = createInitialState();
+      state.phase = "playing";
+      state.asteroids = [];
+      state.bullets = [];
+
+      update(state, 0.5);
+
+      expect(state.waveDelay).toBeGreaterThan(0);
+    });
+
+    it("does not spawn the next wave before the 2-second countdown expires", () => {
+      const state = createInitialState();
+      state.phase = "playing";
+      state.asteroids = [];
+      state.bullets = [];
+
+      update(state, 1); // 1 second — countdown still running
+
+      expect(state.wave).toBe(1);
+      expect(state.asteroids).toHaveLength(0);
+    });
+
+    it("spawns the next wave after the countdown expires", () => {
+      const state = createInitialState();
+      state.phase = "playing";
+      state.asteroids = [];
+      state.bullets = [];
+
+      update(state, 3); // exceeds 2-second delay
+
+      expect(state.wave).toBe(2);
+      expect(state.asteroids.length).toBeGreaterThan(0);
+    });
+
+    it("wave 2 has one more large asteroid than wave 1", () => {
+      const state = createInitialState();
+      state.phase = "playing";
+      state.wave = 1;
+      state.asteroids = [];
+      state.bullets = [];
+
+      update(state, 3); // trigger wave 2
+
+      // wave 1 starts with count = 3 + 1 = 4; wave 2 = 3 + 2 = 5
+      expect(state.asteroids.length).toBe(5);
+    });
+
+    it("wave 2 asteroids move 10% faster than wave 1", () => {
+      const state = createInitialState();
+      state.phase = "playing";
+      state.wave = 1;
+      state.asteroids = [];
+      state.bullets = [];
+
+      update(state, 3); // trigger wave 2
+
+      // speedMultiplier for wave 2 = 1.1^1 = 1.1
+      for (const asteroid of state.asteroids) {
+        expect(asteroid.speedMultiplier).toBeCloseTo(1.1, 5);
+      }
     });
 
   });

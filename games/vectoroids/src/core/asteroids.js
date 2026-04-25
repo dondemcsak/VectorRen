@@ -20,21 +20,38 @@ let nextId = 0;
 // ---------------------------------------------------------------------------
 // 1. CREATE ASTEROID
 // Random position, random velocity, random rotation.
+// speedMultiplier scales the velocity (default 1.0).
 // ---------------------------------------------------------------------------
 
 export function createAsteroid(
   position = randomSpawnPosition(),
   velocity = randomVelocity(),
-  size = "large"
+  size = "large",
+  speedMultiplier = 1.0
 ) {
   return {
     id: nextId++,
     position: { ...position },
-    velocity: { ...velocity },
+    velocity: { x: velocity.x * speedMultiplier, y: velocity.y * speedMultiplier },
     rotation: Math.random() * 360,
     radius: ASTEROID_SIZES[size].radius,
-    size
+    size,
+    speedMultiplier
   };
+}
+
+// ---------------------------------------------------------------------------
+// 2. SPAWN WAVE
+// Creates `count` large asteroids from random edge positions.
+// speedMultiplier compounds across waves (wave 1 = 1.0, wave 2 = 1.1, etc.)
+// ---------------------------------------------------------------------------
+
+export function spawnWave(count, speedMultiplier = 1.0) {
+  const list = [];
+  for (let i = 0; i < count; i++) {
+    list.push(createAsteroid(randomSpawnPosition(), randomVelocity(), "large", speedMultiplier));
+  }
+  return list;
 }
 
 // ---------------------------------------------------------------------------
@@ -70,8 +87,9 @@ export function splitAsteroid(asteroid) {
     children.push(
       createAsteroid(
         asteroid.position,
-        randomVelocity(), // new random direction
-        next
+        randomVelocity(),
+        next,
+        asteroid.speedMultiplier ?? 1.0
       )
     );
   }
