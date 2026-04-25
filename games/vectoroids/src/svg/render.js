@@ -1,0 +1,126 @@
+// ---------------------------------------------------------------------------
+// Vectoroids SVG Renderer
+// Applies transforms to existing SVG nodes based on game state.
+// Creates nodes for new entities; removes nodes for destroyed ones.
+// ---------------------------------------------------------------------------
+
+import { ensureEntityGroup, updateEntityTransform, removeStaleGroups } from "./svg-helpers.js";
+
+// Cached references to SVG elements
+let svgRoot = null;
+let worldGroup = null;
+
+// ---------------------------------------------------------------------------
+// 1. INITIALIZE RENDERER
+// Called once from index.html or game.js
+// ---------------------------------------------------------------------------
+
+export function initRenderer() {
+  svgRoot = document.getElementById("game");
+  worldGroup = document.getElementById("world");
+
+  if (!svgRoot || !worldGroup) {
+    console.error("SVG root or world group not found.");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 2. MAIN RENDER FUNCTION
+// Called every frame by gameLoop()
+// ---------------------------------------------------------------------------
+
+export function render(state) {
+  if (!svgRoot || !worldGroup) return;
+
+  renderShip(state.ship);
+  renderAsteroids(state.asteroids);
+  renderBullets(state.bullets);
+}
+
+// ---------------------------------------------------------------------------
+// 3. SHIP RENDERING
+// ---------------------------------------------------------------------------
+
+function renderShip(ship) {
+  const group = ensureEntityGroup("ship", "ship-entity");
+
+  ensureSymbolUse(group, "#ship-shape");
+  updateEntityTransform(group, ship.position, ship.rotation);
+
+  // Optional thrust flame
+  const flame = group.querySelector(".thrust");
+  if (flame) {
+    flame.style.display = ship.thrusting ? "block" : "none";
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 4. ASTEROID RENDERING
+// ---------------------------------------------------------------------------
+
+function renderAsteroids(asteroids) {
+  const activeIds = new Set();
+
+  for (const asteroid of asteroids) {
+    const id = `asteroid-${asteroid.id}`;
+    activeIds.add(id);
+    const group = ensureEntityGroup(id, "asteroid-entity");
+
+    ensureSymbolUse(group, `#asteroid-${asteroid.size}`);
+    updateEntityTransform(group, asteroid.position, asteroid.rotation || 0);
+  }
+
+  removeStaleGroups("asteroid-entity", activeIds);
+}
+
+// ---------------------------------------------------------------------------
+// 5. BULLET RENDERING
+// ---------------------------------------------------------------------------
+
+function renderBullets(bullets) {
+  const activeIds = new Set();
+
+  for (const bullet of bullets) {
+    const id = `bullet-${bullet.id}`;
+    activeIds.add(id);
+    const group = ensureEntityGroup(id, "bullet-entity");
+
+    ensureSymbolUse(group, "#bullet-shape");
+    updateEntityTransform(group, bullet.position, 0);
+  }
+
+  removeStaleGroups("bullet-entity", activeIds);
+}
+
+// ---------------------------------------------------------------------------
+// 6. HELPERS
+// ---------------------------------------------------------------------------
+
+// Symbol dimensions match each symbol's viewBox.
+// x/y offset = -half-width to center the shape at the <g> origin.
+const SYMBOL_SIZES = {
+  "#ship-shape":       9,
+  "#asteroid-large":  24,
+  "#asteroid-medium": 16,
+  "#asteroid-small":  10,
+  "#bullet-shape":     3,
+};
+
+// Ensures a <use> element exists inside the group, sized and centered correctly.
+function ensureSymbolUse(group, href) {
+  let use = group.querySelector("use");
+  if (!use) {
+    use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    group.appendChild(use);
+  }
+  use.setAttribute("href", href);
+
+  const size = SYMBOL_SIZES[href];
+  if (size) {
+    const half = size / 2;
+    use.setAttribute("x", -half);
+    use.setAttribute("y", -half);
+    use.setAttribute("width", size);
+    use.setAttribute("height", size);
+  }
+}

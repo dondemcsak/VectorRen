@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vectoroids</title>
+  <link rel="stylesheet" href="game.css" />
+</head>
+
+<body>
+
+  <!-- ---------------------------------------------------------------
+       SVG SCENE GRAPH
+       The <svg> root defines the coordinate system.
+       Shape symbols are inlined in <defs> so render.js can reference
+       them by ID (#ship-shape, #asteroid-large, etc.) directly.
+       The <g id="world"> group holds all dynamic entities.
+     --------------------------------------------------------------- -->
+  <svg id="game" viewBox="-100 -100 200 200">
+
+    <defs>
+
+      <!-- Glow filter -->
+      <filter id="glow-cyan" x="-50%" y="-50%" width="200%" height="200%">
+        <feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#0ff"/>
+      </filter>
+
+      <!-- Ship: wireframe triangle pointing right -->
+      <symbol id="ship-shape" viewBox="-6 -6 12 12">
+        <polygon points="6 0 -6 -4 -6 4" stroke="#0ff" fill="none" stroke-width="1.5" />
+        <polygon class="thrust" points="-6 -2 -10 0 -6 2"
+          stroke="#ff0" fill="none" stroke-width="1.2" style="display:none" />
+      </symbol>
+
+      <!-- Asteroids -->
+      <symbol id="asteroid-large" viewBox="-12 -12 24 24">
+        <polygon points="-8 -10 4 -12 10 -4 8 6 -2 10 -10 4 -12 -4"
+          stroke="#fff" fill="none" stroke-width="1.2" />
+      </symbol>
+
+      <symbol id="asteroid-medium" viewBox="-8 -8 16 16">
+        <polygon points="-6 -6 2 -8 8 -2 6 4 -2 6 -8 0"
+          stroke="#fff" fill="none" stroke-width="1.2" />
+      </symbol>
+
+      <symbol id="asteroid-small" viewBox="-5 -5 10 10">
+        <polygon points="-4 -3 2 -4 4 0 1 4 -3 3"
+          stroke="#fff" fill="none" stroke-width="1.2" />
+      </symbol>
+
+      <!-- Bullet: small filled circle -->
+      <symbol id="bullet-shape" viewBox="-2 -2 4 4">
+        <circle cx="0" cy="0" r="1" fill="#f44" stroke="#f44" stroke-width="1" />
+      </symbol>
+
+    </defs>
+
+    <g id="world"></g>
+  </svg>
+
+  <!-- ---------------------------------------------------------------
+       GAME BOOTSTRAP
+       Loads modules and starts the game loop.
+     --------------------------------------------------------------- -->
+  <script type="module">
+    import { startGame } from "./src/core/game.js";
+    import { initRenderer } from "./src/svg/render.js";
+
+    initRenderer();
+    startGame();
+  </script>
+
+</body>
+</html>
