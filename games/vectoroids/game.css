@@ -127,3 +127,18 @@ html, body {
   fill: none;
   stroke-width: 1.5;
 }
+
+/* -------------------------------------------------------------------------
+   Game Over Screen
+   ------------------------------------------------------------------------- */
+
+#gameover-screen {
+  pointer-events: none;
+}
+
+.gameover-score-text {
+  font-family: 'Share Tech Mono', 'Courier New', monospace;
+  font-size: 10px;
+  fill: #0ff;
+  letter-spacing: 2px;
+}

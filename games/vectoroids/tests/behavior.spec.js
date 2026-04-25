@@ -521,6 +521,46 @@ describe("Vectoroids Behavior", () => {
       expect(state.lives).toBe(0);
       expect(state.gameOver).toBe(true);
     });
+
+    it("transitions to gameover phase once dying debris and bullets clear", () => {
+      const state = createInitialState();
+      state.phase = "dying";
+      state.lives = 0;
+      state.gameOver = true;
+      state.debris = createDebris(state.ship);
+      state.debris.forEach(p => { p.lifetime = -0.1; }); // pre-expire
+
+      update(state, 0);
+
+      expect(state.phase).toBe("gameover");
+    });
+
+    it("keeps asteroids drifting during gameover phase", () => {
+      const state = createInitialState();
+      state.phase = "gameover";
+      const asteroid = createAsteroid({ x: 0, y: 0 }, { x: 5, y: 0 }, "large");
+      state.asteroids = [asteroid];
+
+      update(state, 1);
+
+      expect(asteroid.position.x).toBeGreaterThan(0);
+    });
+
+    it("resets game and returns to playing when Space is pressed on gameover screen", () => {
+      const state = createInitialState();
+      state.phase = "gameover";
+      state.score = 1500;
+      state.lives = 0;
+      state.gameOver = true;
+      state.input.fire = true;
+
+      update(state, 0);
+
+      expect(state.phase).toBe("playing");
+      expect(state.score).toBe(0);
+      expect(state.lives).toBe(5);
+      expect(state.gameOver).toBe(false);
+    });
   });
 
   // -------------------------------------------------------------

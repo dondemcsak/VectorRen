@@ -123,7 +123,15 @@ export function update(state, dt) {
     return;
   }
 
-  if (state.phase === "gameover") return;
+  if (state.phase === "gameover") {
+    // Keep asteroids drifting behind the game over screen
+    updateAsteroids(state.asteroids, dt);
+    if (state.input.fire) {
+      state.input.fire = false;
+      resetGame(state);
+    }
+    return;
+  }
 
   updateShip(state.ship, state.input, dt);
   handleFiring(state);
@@ -227,6 +235,17 @@ function resetWorld(state) {
   state.ship = createShip();
   state.bullets = [];
   state.asteroids = spawnInitialAsteroids();
+}
+
+function resetGame(state) {
+  state.ship = createShip();
+  state.bullets = [];
+  state.debris = [];
+  state.asteroids = spawnInitialAsteroids();
+  state.score = 0;
+  state.lives = 5;
+  state.gameOver = false;
+  state.phase = "playing";
 }
 
 // ---------------------------------------------------------------------------

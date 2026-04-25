@@ -35,6 +35,7 @@ export function render(state) {
   if (!svgRoot) return;
 
   renderStartScreen(state.phase);
+  renderGameOver(state);
   renderHUD(state);
   renderAsteroids(state.asteroids);
   renderDebris(state.debris || []);
@@ -63,7 +64,27 @@ function renderStartScreen(phase) {
 }
 
 // ---------------------------------------------------------------------------
-// 4. HUD — SCORE & LIVES
+// 4. GAME OVER SCREEN
+// ---------------------------------------------------------------------------
+
+function renderGameOver(state) {
+  const screen = svgRoot.querySelector("#gameover-screen");
+  if (!screen) return;
+
+  if (state.phase === "gameover") {
+    const scoreEl = screen.querySelector("#gameover-score");
+    if (scoreEl) {
+      scoreEl.textContent = String(state.score).padStart(5, "0");
+    }
+    screen.style.display = "";
+    svgRoot.appendChild(screen); // paint on top
+  } else {
+    screen.style.display = "none";
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 5. HUD — SCORE & LIVES
 // ---------------------------------------------------------------------------
 
 const SVG_NS = "http://www.w3.org/2000/svg";
