@@ -3,32 +3,28 @@
 // Ensures stable DOM groups and applies transforms cleanly.
 // ---------------------------------------------------------------------------
 
-// Cached reference to the world group
+// Injected reference to the world group.
+// Set by initHelpers() — called from render.js initRenderer().
 let worldGroup = null;
 
 // ---------------------------------------------------------------------------
 // 1. INITIALIZATION
-// Called automatically when first needed
+// Called once by initRenderer() with the actual world <g> element.
+// Enables both browser use and test harness injection.
 // ---------------------------------------------------------------------------
 
-function ensureWorldGroup() {
-  if (!worldGroup) {
-    worldGroup = document.getElementById("world");
-    if (!worldGroup) {
-      console.error("World <g> element not found in SVG.");
-    }
-  }
+export function initHelpers(worldGroupEl) {
+  worldGroup = worldGroupEl;
 }
 
 // ---------------------------------------------------------------------------
 // 2. ENSURE ENTITY GROUP
-// Returns an existing <g> or creates one if missing.
+// Returns an existing <g> scoped to worldGroup, or creates one if missing.
+// Scoped lookup avoids collisions across multiple SVG trees in tests.
 // ---------------------------------------------------------------------------
 
 export function ensureEntityGroup(id, className) {
-  ensureWorldGroup();
-
-  let group = document.getElementById(id);
+  let group = worldGroup.querySelector(`#${id}`);
 
   if (!group) {
     group = document.createElementNS("http://www.w3.org/2000/svg", "g");
@@ -60,7 +56,6 @@ export function updateEntityTransform(group, position, rotation = 0) {
 // ---------------------------------------------------------------------------
 
 export function removeStaleGroups(className, activeIds) {
-  ensureWorldGroup();
   const groups = worldGroup.querySelectorAll(`.${className}`);
   for (const group of groups) {
     if (!activeIds.has(group.id)) {

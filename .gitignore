@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Test coverage output
+coverage/
+
+# npm logs
+npm-debug.log*
+*.log
+
+# OS artifacts
+.DS_Store
+Thumbs.db

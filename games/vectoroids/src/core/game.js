@@ -8,7 +8,7 @@ import { createAsteroid, updateAsteroids, splitAsteroid } from "../core/asteroid
 import { createBullet, updateBullets } from "../core/bullets.js";
 import { checkCollision } from "../utils/collision.js";
 import { applyWrapping } from "../utils/wrapping.js";
-import { render } from "../svg/render.js";
+import { render, initRenderer } from "../svg/render.js";
 import { readInput } from "../input/keyboard.js";
 
 // ---------------------------------------------------------------------------
@@ -42,18 +42,33 @@ function spawnInitialAsteroids() {
 }
 
 // ---------------------------------------------------------------------------
-// 2. MAIN UPDATE LOOP
+// 2. CREATE — injectable factory for both browser and test harness
+// Returns { state, update(dt), render() }
 // ---------------------------------------------------------------------------
 
-export function gameLoop(state, timestamp) {
-  const dt = (timestamp - state.lastTimestamp) / 1000;
-  state.lastTimestamp = timestamp;
+export function create(svgEl) {
+  initRenderer(svgEl);
+  const state = createInitialState();
+  return {
+    state,
+    update: (dt) => update(state, dt),
+    render: () => render(state)
+  };
+}
 
-  readInput(state.input);
-  update(state, dt);
-  render(state);
+// ---------------------------------------------------------------------------
+// 3. GAME LOOP — internal, browser-only
+// ---------------------------------------------------------------------------
 
-  requestAnimationFrame(t => gameLoop(state, t));
+function loop(game, timestamp) {
+  const dt = (timestamp - game.state.lastTimestamp) / 1000;
+  game.state.lastTimestamp = timestamp;
+
+  readInput(game.state.input);
+  game.update(dt);
+  game.render();
+
+  requestAnimationFrame(t => loop(game, t));
 }
 
 // ---------------------------------------------------------------------------
@@ -150,13 +165,13 @@ function resetWorld(state) {
 }
 
 // ---------------------------------------------------------------------------
-// 7. GAME START
+// 7. GAME START — browser entry point
 // ---------------------------------------------------------------------------
 
 export function startGame() {
-  const state = createInitialState();
+  const game = create(document.getElementById("game"));
   requestAnimationFrame(t => {
-    state.lastTimestamp = t;
-    gameLoop(state, t);
+    game.state.lastTimestamp = t;
+    loop(game, t);
   });
 }

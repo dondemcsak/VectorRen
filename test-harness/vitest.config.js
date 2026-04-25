@@ -5,7 +5,7 @@ export default defineConfig({
     environment: "jsdom",
 
     // Ensures consistent SVG + DOM behavior across platforms
-    setupFiles: ["./src/setup/vitest-dom-setup.js"],
+    setupFiles: ["./src/setup/vitest-dom-step.js"],
 
     // Clear, readable test output
     reporters: ["default"],

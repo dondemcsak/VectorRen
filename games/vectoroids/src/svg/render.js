@@ -4,33 +4,35 @@
 // Creates nodes for new entities; removes nodes for destroyed ones.
 // ---------------------------------------------------------------------------
 
-import { ensureEntityGroup, updateEntityTransform, removeStaleGroups } from "./svg-helpers.js";
+import { ensureEntityGroup, updateEntityTransform, removeStaleGroups, initHelpers } from "./svg-helpers.js";
 
-// Cached references to SVG elements
+// Cached reference to the SVG root (guards render() when not initialized)
 let svgRoot = null;
-let worldGroup = null;
 
 // ---------------------------------------------------------------------------
 // 1. INITIALIZE RENDERER
-// Called once from index.html or game.js
+// Accepts the SVG root element directly — works in both browser and tests.
 // ---------------------------------------------------------------------------
 
-export function initRenderer() {
-  svgRoot = document.getElementById("game");
-  worldGroup = document.getElementById("world");
+export function initRenderer(svgEl) {
+  svgRoot = svgEl;
+  const worldGroup = svgEl.querySelector("#world");
 
-  if (!svgRoot || !worldGroup) {
-    console.error("SVG root or world group not found.");
+  if (!worldGroup) {
+    console.error("World <g id='world'> not found in SVG.");
+    return;
   }
+
+  initHelpers(worldGroup);
 }
 
 // ---------------------------------------------------------------------------
 // 2. MAIN RENDER FUNCTION
-// Called every frame by gameLoop()
+// Called every frame by the game loop.
 // ---------------------------------------------------------------------------
 
 export function render(state) {
-  if (!svgRoot || !worldGroup) return;
+  if (!svgRoot) return;
 
   renderShip(state.ship);
   renderAsteroids(state.asteroids);
