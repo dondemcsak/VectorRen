@@ -181,7 +181,31 @@ The DOM should remain shallow, semantic, and easy to inspect.
 
 ---
 
-# 10. Behavior‑Driven Architecture
+# 10. Recommended File Layout
+
+As a game grows beyond a single file, logic naturally separates into focused modules:
+
+```plaintext
+src/
+├── core/      ← state shape, update pipeline, entity logic
+├── svg/       ← renderer, DOM helpers
+├── input/     ← input capture and key mapping
+└── utils/     ← collision detection, wrapping, vector math
+```
+
+Each module is:
+
+- small  
+- single‑purpose  
+- independently testable  
+- free of DOM or rendering concerns (except `svg/`)  
+
+This layout is a convention, not a requirement.  
+Small games may start in a single file and refactor into modules naturally.
+
+---
+
+# 11. Behavior‑Driven Architecture
 
 Behavior specifications shape the architecture.
 
@@ -197,7 +221,7 @@ Architecture exists to satisfy behavior, not the other way around.
 
 ---
 
-# 11. Assistant‑Friendly Architecture
+# 12. Assistant‑Friendly Architecture
 
 VectorRen is designed for human + assistant collaboration.
 
@@ -215,7 +239,7 @@ So does VectorRen.
 
 ---
 
-# 12. Anti‑Patterns
+# 13. Anti‑Patterns
 
 Avoid these architectural mistakes:
 

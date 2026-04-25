@@ -16,16 +16,27 @@ Every game lives in its own folder under `games/` and follows this structure:
 ```plaintext
 game-name/
 ├── index.html
-├── game.js
+├── game.js          ← public API re-exports (entry point for test harness)
 ├── game.css
 ├── assets/
 │   └── (optional SVG defs, patterns, or reusable shapes)
+├── docs/
+│   ├── architecture/
+│   ├── design/
+│   └── specs/
+├── src/
+│   ├── core/        ← state, update pipeline, entity logic
+│   ├── svg/         ← renderer and DOM helpers
+│   ├── input/       ← input capture
+│   └── utils/       ← collision, wrapping, math helpers
 ├── tests/
 │   └── behavior.spec.js
 └── README.md
 ```
 
-Each file has a clear purpose and should remain small and focused.
+Each file has a clear purpose and should remain small and focused.  
+As a game grows, logic naturally separates into the `src/` subdirectories above.  
+Small games may start with a single `game.js` and refactor into `src/` as complexity warrants.
 
 ---
 
@@ -68,7 +79,18 @@ The browser is the engine.
 
 # 3. game.js
 
-This file contains the entire game logic. It defines:
+For small games this file may contain all logic directly.  
+For larger games it becomes a thin public re-export facade:
+
+```javascript
+export { create, createInitialState, update } from "./src/core/game.js";
+export { createShip } from "./src/core/ship.js";
+// ...
+```
+
+This keeps the public API stable for the test harness while allowing internal modules to evolve freely.
+
+When written as a single file it defines:
 
 - initial state  
 - update loop  

@@ -27,8 +27,8 @@ Vectoroids is a teaching tool disguised as a tiny arcade game.
 
 # Controls
 
-- **Left / Right Arrow** — rotate the ship  
-- **Up Arrow** — thrust  
+- **Left / Right Arrow** or **A / D** — rotate the ship  
+- **Up Arrow** or **W** — thrust  
 - **Space** — fire  
 - **R** — restart  
 
@@ -42,17 +42,25 @@ If you want to add gamepad support, follow the template and keep it clean.
 ```plaintext
 vectoroids/
 ├── index.html
-├── game.js
+├── game.js          ← public API re-exports (for test harness)
 ├── game.css
 ├── assets/
-│   └── shapes.svg (optional)
+├── docs/
+│   ├── architecture/
+│   ├── design/
+│   └── specs/
+├── src/
+│   ├── core/        ← game.js, ship.js, asteroids.js, bullets.js
+│   ├── svg/         ← render.js, svg-helpers.js
+│   ├── input/       ← keyboard.js
+│   └── utils/       ← collision.js, vector.js, wrapping.js
 ├── tests/
 │   └── behavior.spec.js
 └── README.md
 ```
 
-The structure is intentionally small.  
-Every file should be readable in one sitting.
+The source is split into focused modules under `src/`.  
+Each module is small, single-purpose, and readable in one sitting.
 
 ---
 

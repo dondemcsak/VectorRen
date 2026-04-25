@@ -35,6 +35,7 @@ Vectoroids uses a simple, explicit world state object.
   bullets: [ ... ],
   score: 0,
   lives: 3,
+  gameOver: false,
   lastTimestamp: 0,
   input: {
     left: false,
@@ -60,7 +61,8 @@ Rendering is derived from state, not embedded in it.
   velocity: { x, y },
   rotation: 0,
   radius: SHIP_RADIUS,
-  cooldown: 0
+  cooldown: 0,
+  thrusting: false
 }
 ```
 
@@ -70,9 +72,11 @@ The ship is a simple physics body with rotation and thrust.
 
 ```javascript
 {
+  id: number,
   position: { x, y },
   velocity: { x, y },
-  radius: size,
+  rotation: 0,
+  radius: 9 | 6 | 3,
   size: "large" | "medium" | "small"
 }
 ```
@@ -83,6 +87,7 @@ Asteroids differ only by radius and splitting behavior.
 
 ```javascript
 {
+  id: number,
   position: { x, y },
   velocity: { x, y },
   lifetime: remainingSeconds,
@@ -120,6 +125,7 @@ The update pipeline is intentionally linear and predictable.
 ```javascript
 function update(state, dt) {
   updateShip(state.ship, state.input, dt);
+  handleFiring(state);
   updateBullets(state.bullets, dt);
   updateAsteroids(state.asteroids, dt);
   handleCollisions(state);

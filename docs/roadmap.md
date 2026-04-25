@@ -41,13 +41,13 @@ This document outlines where the project is going, why it matters, and how we’
 
 ---
 
-# Phase 2 — Tooling & Testing (Near Term)
+# Phase 2 — Tooling & Testing (In Progress)
 
-## 2.1 — Behavior‑Driven Test Suite
-- Given / When / Then test harness  
-- deterministic update utilities  
-- helpers for state inspection  
-- DOM‑free logic tests  
+## 2.1 — Behavior‑Driven Test Suite ✓
+- Given / When / Then test harness — **done** (`test-harness/`)  
+- deterministic update utilities — **done**  
+- helpers for state inspection — **done** (`src/helpers/`, `src/svg/`)  
+- DOM‑free logic tests — **done** (Vectoroids `tests/behavior.spec.js`)  
 
 **Goal:** Make behavior the source of truth.  
 **Outcome:** Every game is explainable through tests.
