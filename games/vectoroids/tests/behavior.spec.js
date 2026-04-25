@@ -247,6 +247,37 @@ describe("Vectoroids Behavior", () => {
       expect(state.debris).toHaveLength(4);
     });
 
+    it("ship is destroyed when it flies into its own bullet (friendly fire)", () => {
+      const state = createInitialState();
+      state.phase = "playing";
+      state.asteroids = [];
+
+      // Place a bullet directly on the ship with grace period already expired
+      const bullet = createBullet(state.ship.position, 0);
+      bullet.graceTime = 0;
+      state.bullets = [bullet];
+
+      update(state, 0);
+
+      expect(state.phase).toBe("dying");
+      expect(state.debris).toHaveLength(4);
+    });
+
+    it("newly fired bullets cannot immediately destroy the ship (grace period)", () => {
+      const state = createInitialState();
+      state.phase = "playing";
+      state.asteroids = [];
+
+      const bullet = createBullet(state.ship.position, 0);
+      // graceTime still positive — should not trigger friendly fire
+      expect(bullet.graceTime).toBeGreaterThan(0);
+      state.bullets = [bullet];
+
+      update(state, 0);
+
+      expect(state.phase).toBe("playing");
+    });
+
     it("during dying phase, asteroids continue moving but ship does not update", () => {
       const state = createInitialState();
       state.phase = "dying";
@@ -259,6 +290,33 @@ describe("Vectoroids Behavior", () => {
 
       expect(asteroid.position.x).toBeGreaterThan(0); // asteroid moved
       expect(state.ship.position.x).toBe(shipX);      // ship did not move
+    });
+
+    it("during dying phase, bullets continue moving", () => {
+      const state = createInitialState();
+      state.phase = "dying";
+      state.debris = createDebris(state.ship);
+      const bullet = createBullet({ x: 0, y: 0 }, 0); // facing right
+      state.bullets = [bullet];
+
+      update(state, 0.1);
+
+      expect(bullet.position.x).toBeGreaterThan(0); // bullet moved
+    });
+
+    it("does not respawn ship while bullets are still in flight", () => {
+      const state = createInitialState();
+      state.phase = "dying";
+      state.lives = 2;
+      state.debris = createDebris(state.ship);
+      state.debris.forEach(p => { p.lifetime = -0.1; }); // debris expired
+
+      const bullet = createBullet({ x: 0, y: 0 }, 0);
+      state.bullets = [bullet]; // bullet still alive
+
+      update(state, 0);
+
+      expect(state.phase).toBe("dying"); // should NOT have respawned yet
     });
 
     it("transitions from 'dying' to 'playing' and respawns ship when debris expires", () => {
@@ -301,6 +359,24 @@ describe("Vectoroids Behavior", () => {
 
       updateBullets([bullet], dt);
       expect(bullet.position.x).toBeGreaterThan(0);
+    });
+
+    it("inherits ship momentum so it cannot fall behind a fast-moving ship", () => {
+      // Ship facing right (rotation=0) with rightward velocity
+      const shipVelocity = { x: 50, y: 0 };
+      const bulletWithMomentum    = createBullet({ x: 0, y: 0 }, 0, shipVelocity);
+      const bulletWithoutMomentum = createBullet({ x: 0, y: 0 }, 0);
+
+      expect(bulletWithMomentum.velocity.x).toBeGreaterThan(bulletWithoutMomentum.velocity.x);
+      expect(bulletWithMomentum.velocity.y).toBeCloseTo(bulletWithoutMomentum.velocity.y, 5);
+    });
+
+    it("bullet fired with no ship velocity has the same speed as before", () => {
+      const bulletDefault  = createBullet({ x: 0, y: 0 }, 0);
+      const bulletExplicit = createBullet({ x: 0, y: 0 }, 0, { x: 0, y: 0 });
+
+      expect(bulletDefault.velocity.x).toBeCloseTo(bulletExplicit.velocity.x, 5);
+      expect(bulletDefault.velocity.y).toBeCloseTo(bulletExplicit.velocity.y, 5);
     });
 
     it("expires after its lifetime", () => {

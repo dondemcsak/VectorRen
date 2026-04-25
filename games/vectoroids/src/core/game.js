@@ -90,10 +90,26 @@ export function update(state, dt) {
   }
 
   if (state.phase === "dying") {
-    // Ship is destroyed: animate debris, keep asteroids moving, await respawn
+    // Ship is destroyed: keep everything moving, await debris+bullet expiry
     updateDebris(state.debris, dt);
+    updateBullets(state.bullets, dt);
     updateAsteroids(state.asteroids, dt);
-    if (isDebrisExpired(state.debris)) {
+
+    // Bullets can still destroy asteroids while the ship is dying
+    for (const bullet of state.bullets) {
+      for (const asteroid of state.asteroids) {
+        if (checkCollision(bullet, asteroid)) {
+          bullet._remove = true;
+          asteroid._remove = true;
+          state.score += scoreFor(asteroid);
+        }
+      }
+    }
+    cleanupEntities(state);
+
+    // Only respawn once debris has faded AND all bullets have expired
+    const bulletsCleared = state.bullets.length === 0;
+    if (isDebrisExpired(state.debris) && bulletsCleared) {
       state.debris = [];
       if (state.gameOver) {
         state.phase = "gameover";
@@ -122,7 +138,7 @@ export function update(state, dt) {
 
 function handleFiring(state) {
   if (state.input.fire && canFire(state.ship)) {
-    state.bullets.push(createBullet(state.ship.position, state.ship.rotation));
+    state.bullets.push(createBullet(state.ship.position, state.ship.rotation, state.ship.velocity));
     resetCooldown(state.ship);
   }
 }
@@ -140,6 +156,20 @@ function handleCollisions(state) {
         asteroid._remove = true;
         state.score += scoreFor(asteroid);
       }
+    }
+  }
+
+  // Ship–Bullet (friendly fire — ship flies into its own bullet)
+  for (const bullet of state.bullets) {
+    if (bullet.graceTime <= 0 && checkCollision(state.ship, bullet)) {
+      bullet._remove = true;
+      state.lives -= 1;
+      state.debris = createDebris(state.ship);
+      state.phase = "dying";
+      if (state.lives <= 0) {
+        state.gameOver = true;
+      }
+      return;
     }
   }
 

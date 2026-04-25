@@ -37,13 +37,10 @@ export function render(state) {
   renderStartScreen(state.phase);
   renderAsteroids(state.asteroids);
   renderDebris(state.debris || []);
+  renderBullets(state.bullets);
 
-  if (state.phase === "playing") {
-    renderShip(state.ship, true);
-    renderBullets(state.bullets);
-  } else {
-    renderShip(state.ship, false);
-  }
+  const shipVisible = state.phase === "playing";
+  renderShip(state.ship, shipVisible);
 }
 
 // ---------------------------------------------------------------------------
