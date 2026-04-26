@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <base href="/games/vectoroids/" />
+  <title>Vectoroids</title>
+  <link rel="stylesheet" href="game.css" />
+</head>
+
+<body>
+
+  <!-- ---------------------------------------------------------------
+       SVG SCENE GRAPH
+       The <svg> root defines the coordinate system.
+       Shape symbols are inlined in <defs> so render.js can reference
+       them by ID (#ship-shape, #asteroid-large, etc.) directly.
+       The <g id="world"> group holds all dynamic entities.
+     --------------------------------------------------------------- -->
+  <svg id="game" viewBox="-100 -100 200 200">
+
+    <defs>
+
+      <!-- Glow filter -->
+      <filter id="glow-cyan" x="-50%" y="-50%" width="200%" height="200%">
+        <feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#0ff"/>
+      </filter>
+
+      <!-- VectorRen wordmark: tube stroke gradient — bright cyan → blue → vivid purple -->
+      <linearGradient id="vrTubeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%"   stop-color="#00e8ff" />
+        <stop offset="45%"  stop-color="#3366ff" />
+        <stop offset="100%" stop-color="#cc22ff" />
+      </linearGradient>
+
+      <!-- VectorRen wordmark: hot core — near-white cyan → pale lilac -->
+      <linearGradient id="vrCoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%"   stop-color="#b0f8ff" />
+        <stop offset="50%"  stop-color="#c0ccff" />
+        <stop offset="100%" stop-color="#eeb8ff" />
+      </linearGradient>
+
+      <!-- VectorRen wordmark: outer atmospheric bloom — wide diffuse purple halo -->
+      <filter id="vrOuterBloom" x="-40%" y="-200%" width="180%" height="500%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="20" result="blur" />
+        <feColorMatrix in="blur" type="matrix"
+          values="0 0 0 0 0.32  0 0 0 0 0.0  0 0 0 0 0.75  0 0 0 0.55 0" />
+      </filter>
+
+      <!-- VectorRen wordmark: inner glow — medium cyan-blue diffusion -->
+      <filter id="vrInnerGlow" x="-15%" y="-120%" width="130%" height="340%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="6" />
+      </filter>
+
+      <!-- VectorRen wordmark: starburst -->
+      <filter id="starGlow" x="-300%" y="-300%" width="600%" height="600%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="sblur" />
+        <feColorMatrix in="sblur" type="matrix"
+          values="0 0 0 0 0.6  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 0"
+          result="starColor" />
+        <feMerge>
+          <feMergeNode in="starColor" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+
+      <!-- VECTOROIDS title: outer atmospheric bloom -->
+      <filter id="titleOuterBloom" x="-40%" y="-200%" width="180%" height="500%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="1" />
+      </filter>
+
+      <!-- VECTOROIDS title: inner glow — tight diffusion -->
+      <filter id="titleInnerGlow" x="-15%" y="-120%" width="130%" height="340%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="0.4" />
+      </filter>
+
+      <!-- Ship: wireframe triangle pointing right -->
+      <symbol id="ship-shape" viewBox="-6 -6 12 12">
+        <!-- Classic concave-rear Asteroids ship: nose right, open notch at back -->
+        <!-- Thrust flame is rendered separately in render.js (not in symbol) -->
+        <path d="M 5,0 L -4,-4 L -2,0 L -4,4 Z"
+          stroke="#0ff" fill="none" stroke-width="1.5" stroke-linejoin="round" />
+      </symbol>
+
+      <!-- Asteroids -->
+      <symbol id="asteroid-large" viewBox="-12 -12 24 24">
+        <polygon points="-8 -10 4 -12 10 -4 8 6 -2 10 -10 4 -12 -4"
+          stroke="#fff" fill="none" stroke-width="1.2" />
+      </symbol>
+
+      <symbol id="asteroid-medium" viewBox="-8 -8 16 16">
+        <polygon points="-6 -6 2 -8 8 -2 6 4 -2 6 -8 0"
+          stroke="#fff" fill="none" stroke-width="1.2" />
+      </symbol>
+
+      <symbol id="asteroid-small" viewBox="-5 -5 10 10">
+        <polygon points="-4 -3 2 -4 4 0 1 4 -3 3"
+          stroke="#fff" fill="none" stroke-width="1.2" />
+      </symbol>
+
+      <!-- Bullet: small filled circle -->
+      <symbol id="bullet-shape" viewBox="-2 -2 4 4">
+        <circle cx="0" cy="0" r="1" fill="#f44" stroke="#f44" stroke-width="1" />
+      </symbol>
+
+    </defs>
+
+    <g id="world"></g>
+
+    <!-- ---------------------------------------------------------------
+         HUD — Score and lives. Shown during playing / dying / gameover.
+         Lives are rendered dynamically by render.js as small ship icons.
+       --------------------------------------------------------------- -->
+    <g id="hud" style="display: none">
+
+      <!-- Score: top-left, close to edge -->
+      <text id="hud-score"
+        x="-90" y="-91"
+        class="hud-value">00000</text>
+
+      <!-- Lives: spare ships below score (current life not shown) -->
+      <g id="hud-lives"></g>
+
+    </g>
+
+    <!-- ---------------------------------------------------------------
+         START SCREEN OVERLAY
+         Sits above the world group. Hidden once gameplay begins.
+         Asteroids drift behind it; ship is not rendered in start phase.
+       --------------------------------------------------------------- -->
+    <g id="start-screen">
+
+      <!-- Title: VECTOROIDS neon tube — 4 layers, fill=none -->
+      <!-- Layer 1: outer atmospheric bloom -->
+      <text x="0" y="-8" text-anchor="middle"
+        font-family="'Share Tech Mono', 'Courier New', monospace"
+        font-size="20" letter-spacing="4"
+        fill="none" stroke="url(#vrTubeGrad)" stroke-width="1.2"
+        filter="url(#titleOuterBloom)">VECTOROIDS</text>
+
+      <!-- Layer 2: mid inner glow -->
+      <text x="0" y="-8" text-anchor="middle"
+        font-family="'Share Tech Mono', 'Courier New', monospace"
+        font-size="20" letter-spacing="4"
+        fill="none" stroke="url(#vrTubeGrad)" stroke-width="0.75"
+        filter="url(#titleInnerGlow)">VECTOROIDS</text>
+
+      <!-- Layer 3: tube body -->
+      <text x="0" y="-8" text-anchor="middle"
+        font-family="'Share Tech Mono', 'Courier New', monospace"
+        font-size="20" letter-spacing="4"
+        fill="none" stroke="url(#vrTubeGrad)" stroke-width="0.3">VECTOROIDS</text>
+
+      <!-- Layer 4: hot bright core -->
+      <text x="0" y="-8" text-anchor="middle"
+        font-family="'Share Tech Mono', 'Courier New', monospace"
+        font-size="20" letter-spacing="4"
+        fill="none" stroke="url(#vrCoreGrad)" stroke-width="0.1">VECTOROIDS</text>
+
+      <!-- Subtitle -->
+      <text
+        x="0" y="14"
+        text-anchor="middle"
+        class="subtitle-text">PRESS SPACE TO PLAY</text>
+
+      <!-- License line -->
+      <text
+        x="0" y="93"
+        text-anchor="middle"
+        class="license-text">VectorRen • MIT License • 2026</text>
+
+    </g>
+
+    <!-- ---------------------------------------------------------------
+         GAME OVER SCREEN OVERLAY
+         Shown when phase === "gameover". Asteroids drift behind it.
+       --------------------------------------------------------------- -->
+    <g id="gameover-screen" style="display: none">
+
+      <!-- GAME OVER — neon tube, same 4-layer technique as title -->
+      <text x="0" y="-15" text-anchor="middle"
+        font-family="'Share Tech Mono', 'Courier New', monospace"
+        font-size="18" letter-spacing="3"
+        fill="none" stroke="url(#vrTubeGrad)" stroke-width="1.2"
+        filter="url(#titleOuterBloom)">GAME OVER</text>
+      <text x="0" y="-15" text-anchor="middle"
+        font-family="'Share Tech Mono', 'Courier New', monospace"
+        font-size="18" letter-spacing="3"
+        fill="none" stroke="url(#vrTubeGrad)" stroke-width="0.75"
+        filter="url(#titleInnerGlow)">GAME OVER</text>
+      <text x="0" y="-15" text-anchor="middle"
+        font-family="'Share Tech Mono', 'Courier New', monospace"
+        font-size="18" letter-spacing="3"
+        fill="none" stroke="url(#vrTubeGrad)" stroke-width="0.3">GAME OVER</text>
+      <text x="0" y="-15" text-anchor="middle"
+        font-family="'Share Tech Mono', 'Courier New', monospace"
+        font-size="18" letter-spacing="3"
+        fill="none" stroke="url(#vrCoreGrad)" stroke-width="0.1">GAME OVER</text>
+
+      <!-- Final score -->
+      <text id="gameover-score"
+        x="0" y="5"
+        text-anchor="middle"
+        class="gameover-score-text">00000</text>
+
+      <!-- Restart prompt -->
+      <text
+        x="0" y="20"
+        text-anchor="middle"
+        class="subtitle-text">PRESS SPACE TO PLAY AGAIN</text>
+
+      <!-- License line -->
+      <text
+        x="0" y="93"
+        text-anchor="middle"
+        class="license-text">VectorRen • MIT License • 2026</text>
+
+    </g>
+
+  </svg>
+
+  <!-- ---------------------------------------------------------------
+       GAME BOOTSTRAP
+       Loads modules and starts the game loop.
+     --------------------------------------------------------------- -->
+  <script type="module">
+    import { startGame } from "./src/core/game.js";
+
+    startGame();
+  </script>
+
+</body>
+</html>

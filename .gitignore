@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Lock files for projects with no real dependencies (site uses npx, no installs)
+site/package-lock.json
+
 # Test coverage output
 coverage/
 

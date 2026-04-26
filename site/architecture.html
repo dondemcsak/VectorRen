@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VectorRen — Architecture</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="site-nav">
+        <div class="site-nav__inner">
+            <div class="site-nav__left">
+                <div class="site-nav__logo">VectorRen</div>
+                <div class="site-nav__links">
+                    <a href="/index.html" class="site-nav__link">Games</a>
+                    <a href="/origin-story.html" class="site-nav__link">Origin</a>
+                    <a href="/architecture.html" class="site-nav__link site-nav__link--active">Architecture</a>
+                    <a href="https://github.com/dondemcsak/VectorRen" class="site-nav__link">GitHub</a>
+                </div>
+            </div>
+            <a href="/index.html#games" class="site-nav__cta">Play Now</a>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Page Hero -->
+        <section class="hero hero--compact">
+            <div class="hero__inner">
+                <h1 class="hero__title neon-text-gradient">Architecture</h1>
+                <p class="hero__subtitle">Small, transparent, and easy to understand.</p>
+            </div>
+        </section>
+
+        <!-- Article Content -->
+        <section class="content-section">
+            <article class="prose">
+
+                <p>VectorRen games are intentionally small, transparent, and easy to understand. This document defines the architectural model shared by all VectorRen games. It is not a framework, not an engine, and not a shared runtime — it is a set of expectations that keep every game explainable for humans and Coding Assistants.</p>
+
+                <hr>
+
+                <div class="section-header">
+                    <h2 class="prose-heading">1. Architectural Philosophy</h2>
+                    <hr class="section-rule">
+                </div>
+
+                <p>VectorRen architecture is shaped by four core beliefs:</p>
+
+                <ul>
+                    <li><strong>Each game stands alone</strong> — No shared engine, utilities, physics, or runtime.</li>
+                    <li><strong>SVG is the renderer</strong> — The DOM is the scene graph. Transforms drive motion.</li>
+                    <li><strong>Behavior defines architecture</strong> — Specification&#8209;Driven Development (Given / When / Then) shapes the code.</li>
+                    <li><strong>Clarity beats cleverness</strong> — If the architecture becomes hard to explain, it&rsquo;s wrong.</li>
+                </ul>
+
+                <p>The architecture exists to support readability, testability, and assistant&#8209;friendly development.</p>
+
+                <hr>
+
+                <div class="section-header">
+                    <h2 class="prose-heading">2. High&#8209;Level Structure</h2>
+                    <hr class="section-rule">
+                </div>
+
+                <p>Every VectorRen game follows three conceptual layers:</p>
+
+                <ul>
+                    <li><strong>State Layer</strong> — Pure data describing the world.</li>
+                    <li><strong>Logic Layer</strong> — Functions that update state based on time, input, and rules.</li>
+                    <li><strong>Rendering Layer</strong> — Functions that reflect state into the SVG scene.</li>
+                </ul>
+
+                <p>These layers are conventions, not enforced abstractions — but they are followed consistently.</p>
+
+                <hr>
+
+                <div class="section-header">
+                    <h2 class="prose-heading">3. State Layer</h2>
+                    <hr class="section-rule">
+                </div>
+
+                <p>The state layer contains positions, velocities, rotations, timers, flags, and lists of entities.</p>
+
+                <p>State is explicit, minimal, serializable, deterministic, and easy to inspect and test.</p>
+
+                <p>State never depends on the DOM. State is the truth; the DOM is the view.</p>
+
+                <hr>
+
+                <div class="section-header">
+                    <h2 class="prose-heading">4. Logic Layer</h2>
+                    <hr class="section-rule">
+                </div>
+
+                <p>The logic layer updates state based on elapsed time, input state, collisions, timers, and world rules.</p>
+
+                <p>Logic is deterministic, testable, behavior&#8209;driven, and independent of rendering.</p>
+
+                <p>Logic should not mutate the DOM, rely on SVG structure, or embed rendering concerns. It implements the behavior defined in Given / When / Then specs.</p>
+
+                <hr>
+
+                <div class="section-header">
+                    <h2 class="prose-heading">5. Rendering Layer</h2>
+                    <hr class="section-rule">
+                </div>
+
+                <p>The rendering layer reflects state into the SVG scene using transforms for movement, classes for style, <code>&lt;defs&gt;</code> + <code>&lt;use&gt;</code> for instancing, and shallow groups for structure.</p>
+
+                <p>Rendering is declarative, predictable, stable, and easy to debug in DevTools. It should not contain game logic or modify state.</p>
+
+                <hr>
+
+                <div class="section-header">
+                    <h2 class="prose-heading">6. The Game Loop</h2>
+                    <hr class="section-rule">
+                </div>
+
+                <p>Every VectorRen game uses the same conceptual loop:</p>
+
+                <ul>
+                    <li>Compute elapsed time</li>
+                    <li>Update state</li>
+                    <li>Render state</li>
+                    <li>Request the next frame</li>
+                </ul>
+
+                <p>The loop is intentionally simple and should be readable in one sitting.</p>
+
+                <hr>
+
+                <div class="section-header">
+                    <h2 class="prose-heading">7. Input Architecture</h2>
+                    <hr class="section-rule">
+                </div>
+
+                <p>Input is handled separately from logic and rendering. It is captured once per frame, stored in state, and consumed by logic during the update step.</p>
+
+                <p>Input should not directly manipulate the DOM or mutate state outside the update cycle.</p>
+
+                <hr>
+
+                <div class="section-header">
+                    <h2 class="prose-heading">8. Entity Architecture</h2>
+                    <hr class="section-rule">
+                </div>
+
+                <p>Entities are plain objects containing identity, position, velocity, rotation, radius, and flags.</p>
+
+                <p>Entities do <strong>not</strong> contain methods, DOM references, or embedded behavior. Behavior lives in the logic layer. Rendering lives in the rendering layer.</p>
+
+                <hr>
+
+                <div class="section-header">
+                    <h2 class="prose-heading">9. SVG Architecture</h2>
+                    <hr class="section-rule">
+                </div>
+
+                <p>SVG is the scene graph. The architecture uses a single root <code>&lt;svg&gt;</code>, a single world <code>&lt;g&gt;</code>, one <code>&lt;g&gt;</code> per entity, transforms for motion, and classes for style.</p>
+
+                <p>The DOM should remain shallow, semantic, and easy to inspect.</p>
+
+                <hr>
+
+                <div class="section-header">
+                    <h2 class="prose-heading">10. Recommended File Layout</h2>
+                    <hr class="section-rule">
+                </div>
+
+                <p>As a game grows beyond a single file, logic naturally separates into focused modules:</p>
+
+                <pre class="prose-code">src/
+├── core/      ← state shape, update pipeline, entity logic
+├── svg/       ← renderer, DOM helpers
+├── input/     ← input capture and key mapping
+└── utils/     ← collision detection, wrapping, vector math</pre>
+
+                <p>Each module is small, single&#8209;purpose, independently testable, and free of DOM or rendering concerns (except <code>svg/</code>). This layout is a convention, not a requirement. Small games may start in a single file and refactor naturally.</p>
+
+                <hr>
+
+                <div class="section-header">
+                    <h2 class="prose-heading">11. Behavior&#8209;Driven Architecture</h2>
+                    <hr class="section-rule">
+                </div>
+
+                <p>Behavior specifications shape the architecture. A behavior spec defines rules, expected outcomes, interactions, timing, and edge cases.</p>
+
+                <p>Architecture exists to satisfy behavior, not the other way around.</p>
+
+                <hr>
+
+                <div class="section-header">
+                    <h2 class="prose-heading">12. Assistant&#8209;Friendly Architecture</h2>
+                    <hr class="section-rule">
+                </div>
+
+                <p>VectorRen is designed for human + assistant collaboration. To support this: keep files small, keep naming consistent, keep behavior explicit, avoid clever abstractions, avoid deep call stacks, and avoid hidden state.</p>
+
+                <p>Assistants thrive on clarity. So does VectorRen.</p>
+
+                <hr>
+
+                <div class="section-header">
+                    <h2 class="prose-heading">13. Anti&#8209;Patterns</h2>
+                    <hr class="section-rule">
+                </div>
+
+                <p>Avoid these architectural mistakes:</p>
+
+                <ul>
+                    <li>mixing logic and rendering</li>
+                    <li>mutating DOM attributes every frame</li>
+                    <li>deep SVG nesting</li>
+                    <li>global state scattered across files</li>
+                    <li>clever abstractions that hide behavior</li>
+                    <li>random behavior without bounds</li>
+                    <li>implicit side effects</li>
+                </ul>
+
+                <p>If the architecture becomes hard to explain, simplify it.</p>
+
+                <hr>
+
+                <div class="section-header">
+                    <h2 class="prose-heading">Final Note</h2>
+                    <hr class="section-rule">
+                </div>
+
+                <p>VectorRen's architecture is intentionally minimal. It exists to support clarity, behavior, and joy.</p>
+
+                <p>If a design choice makes the game easier to understand, it belongs here. If it makes the game harder to understand, it doesn't.</p>
+
+                <p>Build small.<br>
+                Build sharp.<br>
+                Build with intention.</p>
+
+            </article>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="site-footer__inner">
+            <div class="site-footer__logo">VectorRen</div>
+            <div class="site-footer__copy">MIT Licensed - 2026 &bull; VectorRen</div>
+            <div class="site-footer__links">
+                <a href="https://github.com/dondemcsak/VectorRen" class="site-footer__link">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg> Github
+                </a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
