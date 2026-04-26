@@ -33,7 +33,7 @@ They’re crisp, scalable, expressive, and honest.
 They show every line you meant to draw — and every line you didn’t.  
 And after two decades of browser evolution, SVG is finally as powerful as it always should have been.
 
-If you want to understand why this matters, check out the `docs/OriginStory.md`.  
+If you want to understand why this matters, check out `docs/origin-story.md`.  
 Spoiler: I’ve been doing this long enough to say things like “I’m not old, I’m deprecated” and mean it.
 
 ---
@@ -43,45 +43,67 @@ Spoiler: I’ve been doing this long enough to say things like “I’m not old,
 ```plaintext
 VectorRen/
 ├── docs/
-│   ├── Philosophy.md
-│   ├── Vision.md
-│   ├── Principles.md
-│   ├── OriginStory.md
-│   ├── SVGGuidelines.md
-│   ├── GameTemplate.md
-│   ├── NamingConventions.md
-│   ├── Roadmap.md
-│   └── Contributing.md
+│   ├── philosophy.md
+│   ├── principles.md
+│   ├── origin-story.md
+│   ├── architecture.md
+│   ├── svg-guidelines.md
+│   ├── game-template.md
+│   ├── naming-conventions.md
+│   ├── behavior-specs.md
+│   ├── patterns.md
+│   ├── testing.md
+│   ├── glossary.md
+│   └── roadmap.md
 ├── games/
 │   └── vectoroids/   (first game)
+├── site/             (production site)
+├── test-harness/     (shared test runner)
+├── CONTRIBUTING.md
 └── README.md
 ```
+
 The `docs/` folder is the soul of the project.  
 The `games/` folder is where the fun lives.
 
 ---
 
-## The First Game: Vectoroids
+## Games
 
-Vectoroids is the opening act — a modern SVG‑powered riff on the classic vector‑arcade era.  
-It’s small, fast, readable, and built to be taken apart and learned from.
+- `games/vectoroids/` — the first game  
+- More games coming soon, each with its own identity and its own engine  
 
-More games will follow, each with its own identity and its own engine.  
 No two games will share code, but they’ll all share the same ethos.
+
+---
+
+## Documentation
+
+If you want to understand how VectorRen thinks, start here:
+
+- `docs/philosophy.md` — the why  
+- `docs/principles.md` — the rules  
+- `docs/svg-guidelines.md` — the craft  
+- `docs/game-template.md` — the blueprint  
+
+The full documentation lives in the `docs/` folder.
 
 ---
 
 ## Contributing
 
-If you want to contribute, start by reading:
-
-- `docs/Philosophy.md` — the why  
-- `docs/Principles.md` — the rules  
-- `docs/SVGGuidelines.md` — the craft  
-- `docs/GameTemplate.md` — the blueprint  
-
-Pull requests are welcome, but keep them small, clean, and intentional.  
+Pull requests are welcome — but keep them small, clean, and intentional.  
 VectorRen is about clarity, not cleverness.
+
+Before contributing, please read:
+
+- `docs/philosophy.md`  
+- `docs/principles.md`  
+- `docs/svg-guidelines.md`  
+- `docs/game-template.md`  
+- `CONTRIBUTING.md`  
+
+Issue templates and PR templates are provided to keep everything sharp and behavior‑first.
 
 ---
 

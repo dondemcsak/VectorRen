@@ -8,6 +8,17 @@ This document explains how to contribute without breaking the spirit of the proj
 
 ---
 
+## Folder Overview
+
+| Folder | Purpose |
+|--------|---------|
+| `docs/` | Project documentation (philosophy, principles, specs, guidelines) |
+| `games/` | Individual games — each self-contained in its own subfolder |
+| `site/` | Production site — to test it use the local dev server (`localhost:3000`) |
+| `test-harness/` | Shared test runner for all games (Vitest + jsdom) |
+
+---
+
 # 1. Start Small
 
 VectorRen is built on small, self‑contained games.  
@@ -29,13 +40,13 @@ If it sparks joy, grow it.
 
 Before contributing, read:
 
-- Philosophy  
-- Principles  
-- SVG Guidelines  
-- GameTemplate  
-- NamingConventions  
-- BehaviorSpecs  
-- Patterns  
+- [Philosophy](docs/philosophy.md)  
+- [Principles](docs/principles.md)  
+- [SVG Guidelines](docs/svg-guidelines.md)  
+- [Game Template](docs/game-template.md)  
+- [Naming Conventions](docs/naming-conventions,.md)  
+- [Behavior Specs](docs/behavior-specs.md)  
+- [Patterns](docs/patterns.md)  
 
 These documents define the project’s identity.  
 If your contribution aligns with them, you’re on the right track.
@@ -194,6 +205,8 @@ A good PR:
 
 Small, intentional PRs are easier to review and easier to merge.
 
+PRs over ~200 lines will be reviewed more slowly. If your change is large, consider splitting it into smaller pieces with clear, independent purposes.
+
 ---
 
 # 13. Respect the Aesthetic
@@ -218,6 +231,109 @@ If your contribution feels heavy, complicated, or joyless, stop and rethink it.
 If it sparks joy, you’re on the right path.
 
 ---
+
+## 15. Development Setup
+
+VectorRen uses NPM only as a lightweight host and test runner, not as a build system. There is no bundler, no transpiler, and no compile step.
+
+The repository has three independent NPM projects — each in its own subfolder:
+
+| Folder | Purpose |
+|---|---|
+| `site/` | Local dev server (serves the site at `localhost:3000`) |
+| `test-harness/` | Shared test runner for all games (Vitest + jsdom) |
+| `games/<name>/` | Per-game test runner (Vitest, no DOM) |
+
+**To run the site locally:**
+```
+cd site
+npm start
+```
+Open your browser to `http://localhost:3000`. No install step required — `npx serve` is used directly.
+
+**To run the shared test harness:**
+```
+cd test-harness
+npm install
+npm test
+```
+
+**To run a game's own tests:**
+```
+cd games/vectoroids
+npm install
+npm test
+```
+
+If your contribution requires more than this, it is probably too complex for VectorRen.
+
+---
+
+## 16. Running Tests
+
+Tests live in two places:
+
+- **`test-harness/tests/`** — integration-style behavior specs that test game logic using jsdom (Vitest)
+- **`games/<name>/tests/`** — game-level specs that test pure logic without the DOM (Vitest)
+
+Tests are:
+
+- deterministic
+- behavior-driven
+- written to be read by humans and assistants
+
+**Run the shared test harness:**
+```
+cd test-harness
+npm test
+```
+
+**Run a specific game's tests:**
+```
+cd games/vectoroids
+npm test
+```
+
+**Watch mode (re-runs on file save):**
+```
+npm run test:watch
+```
+
+Tests always encode the behavior you wrote in Given / When / Then form. If the behavior changes, the tests change first.
+
+---
+
+## 17. Filing Issues
+
+If you find a bug, have an idea, or want to propose something:
+
+1. Open an Issue
+2. Keep it small
+3. Describe the behavior, not the implementation
+4. Include a minimal reproduction if it is a bug
+5. Link to any relevant docs (Philosophy, Principles, SVG Guidelines, etc.)
+
+Issues that align with the project’s philosophy are easier to act on. Issues that do not will be closed quickly and kindly.
+
+---
+
+## 18. Proposing New Games
+
+New games are welcome — as long as they follow the VectorRen ethos.
+
+A good game proposal:
+
+- starts tiny
+- has a clear behavior spec
+- uses SVG as the renderer
+- avoids dependencies
+- fits the aesthetic (crisp lines, geometric shapes, neon vibes)
+- can be understood in one sitting
+
+If your idea requires a shared engine, a physics library, or a build step, it is not a VectorRen game.
+
+Propose something small. If it sparks joy, we will grow it.
+
 
 # Final Note
 
