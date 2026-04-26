@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "VectorRen"
+message: "If you use VectorRen in academic work, research, talks, or publications, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "Demcsak"
+    given-names: "Don"
+    orcid: "https://orcid.org/0009-0009-0642-086X"
+repository-code: "https://github.com/dondemcsak/VectorRen"
+keywords:
+  - SVG
+  - games
+  - browser
+  - open-source
+  - interactive
+  - vector graphics
+license: "MIT"
+version: "0.1.0"
+date-released: "2026-04-26"

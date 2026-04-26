@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg">
+
+  <!-- ---------------------------------------------------------------
+       Vectoroids Shape Definitions
+       These symbols are referenced via <use> in render.js
+       --------------------------------------------------------------- -->
+  <defs>
+
+    <!-- Glow filter (optional) -->
+    <filter id="glow-cyan" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#0ff"/>
+    </filter>
+
+    <!-- -------------------------------------------------------------
+         SHIP
+         Classic wireframe triangle pointing right
+         ------------------------------------------------------------- -->
+    <symbol id="ship-shape" viewBox="-6 -6 12 12">
+      <polygon
+        points="6 0 -6 -4 -6 4"
+        stroke="#0ff"
+        fill="none"
+        stroke-width="1.5"
+      />
+      <!-- Optional thrust flame -->
+      <polygon
+        class="thrust"
+        points="-6 -2 -10 0 -6 2"
+        stroke="#ff0"
+        fill="none"
+        stroke-width="1.2"
+        style="display:none"
+      />
+    </symbol>
+
+    <!-- -------------------------------------------------------------
+         ASTEROIDS
+         Hand‑drawn irregular polygons for each size
+         ------------------------------------------------------------- -->
+
+    <!-- Large asteroid -->
+    <symbol id="asteroid-large" viewBox="-12 -12 24 24">
+      <polygon
+        points="-8 -10 4 -12 10 -4 8 6 -2 10 -10 4 -12 -4"
+        stroke="#fff"
+        fill="none"
+        stroke-width="1.2"
+      />
+    </symbol>
+
+    <!-- Medium asteroid -->
+    <symbol id="asteroid-medium" viewBox="-8 -8 16 16">
+      <polygon
+        points="-6 -6 2 -8 8 -2 6 4 -2 6 -8 0"
+        stroke="#fff"
+        fill="none"
+        stroke-width="1.2"
+      />
+    </symbol>
+
+    <!-- Small asteroid -->
+    <symbol id="asteroid-small" viewBox="-5 -5 10 10">
+      <polygon
+        points="-4 -3 2 -4 4 0 1 4 -3 3"
+        stroke="#fff"
+        fill="none"
+        stroke-width="1.2"
+      />
+    </symbol>
+
+    <!-- -------------------------------------------------------------
+         BULLET
+         Tiny filled circle
+         ------------------------------------------------------------- -->
+    <symbol id="bullet-shape" viewBox="-2 -2 4 4">
+      <circle
+        cx="0"
+        cy="0"
+        r="1"
+        fill="#f44"
+        stroke="#f44"
+        stroke-width="1"
+      />
+    </symbol>
+
+  </defs>
+</svg>
